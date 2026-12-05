@@ -66,6 +66,8 @@ public partial class LastStandGame : MonoBehaviour
     void NextRound()
     {
         round++;
+        flowParries = 0;
+        flowUntil = 0;
         roundStart = elapsed;
         nextSniper = nextFighter = nextAim = nextSwing = elapsed;
         finalSniper = bossSpawned = false;
@@ -154,10 +156,10 @@ public partial class LastStandGame : MonoBehaviour
     {
         float age = elapsed - roundStart;
         int cap = round == 1 ? 2 : 3;
-        if (!finalSniper && elapsed >= nextSniper && snipers.Count < Mathf.Min(cap, windows.Count))
+        if (!finalSniper && !FlowActive && elapsed >= nextSniper && snipers.Count < Mathf.Min(cap, windows.Count))
         {
             SpawnSniper();
-            finalSniper = age >= RoundDuration;
+            finalSniper = age >= RoundDuration && (round != 5 || fighters.Count == 0);
             nextSniper = elapsed + (round == 1 ? 4.5f : 3.2f);
         }
         if (round == 5 && !bossSpawned)

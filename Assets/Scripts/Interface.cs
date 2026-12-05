@@ -177,6 +177,10 @@ public partial class LastStandGame
         {
             if (!f.boss) continue;
             float w=width*.5f;
+            string flow = FlowActive
+                ? $"FLOW STATE    2× DAMAGE    {Mathf.CeilToInt(flowUntil - elapsed)}s"
+                : $"FLOW    {flowParries}/{sniperParriesForFlow} SNIPER PARRIES";
+            Label(new Rect(cx-w/2,height-114,w,26),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
             Label(new Rect(cx-w/2,height-88,w,32),"THE WARDEN",21,paper,true,TextAnchor.MiddleCenter);
             Panel(new Rect(cx-w/2-2,height-52,w+4,15),brass.color);
             Panel(new Rect(cx-w/2,height-50,w,11),new Color(.13f,.06f,.06f));

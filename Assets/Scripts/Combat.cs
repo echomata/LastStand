@@ -12,6 +12,13 @@ public partial class LastStandGame
     [SerializeField, Min(.01f), Tooltip("Time from the shot sound and tracer launch to impact, when parry is checked.")]
     float bulletFlightTime = .18f;
 
+    [Header("Boss Flow State")]
+    [SerializeField, Min(1)] int sniperParriesForFlow = 5;
+    [SerializeField, Min(.1f)] float flowDurationSeconds = 10f;
+    int flowParries;
+    float flowUntil;
+    bool FlowActive => elapsed < flowUntil;
+
     enum ShotState { Waiting, Aiming, Flying, Returning }
     sealed class Sniper
     {
@@ -49,7 +56,7 @@ public partial class LastStandGame
         foreach (var s in snipers)
             if (s.state == ShotState.Waiting && s.ready <= elapsed && (candidate == null || s.ready < candidate.ready))
                 candidate = s;
-        if (candidate != null && elapsed >= nextAim)
+        if (candidate != null && !FlowActive && elapsed >= nextAim)
         {
             candidate.state = ShotState.Aiming;
             candidate.start = elapsed;
@@ -96,6 +103,11 @@ public partial class LastStandGame
                     deflections++;
                     PlayFx(parryClash);
                     Signal("RETURNED",.65f);
+                    if (round == 5 && fighters.Count > 0 && !FlowActive)
+                    {
+                        flowParries++;
+                        if (flowParries >= sniperParriesForFlow) EnterFlow();
+                    }
                 }
                 else
                 {
@@ -106,6 +118,19 @@ public partial class LastStandGame
                 }
             }
         }
+    }
+
+    void EnterFlow()
+    {
+        flowParries = 0;
+        flowUntil = elapsed + flowDurationSeconds;
+        foreach (var sniper in snipers)
+        {
+            if (sniper.state != ShotState.Aiming) continue;
+            sniper.circle.enabled = false;
+            sniper.state = ShotState.Waiting;
+        }
+        Signal("FLOW STATE   /   DOUBLE DAMAGE", 1.5f);
     }
 
     void Launch(Sniper s,ShotState state,Vector3 from,Vector3 to,float duration)
@@ -120,7 +145,7 @@ public partial class LastStandGame
 
     void SpawnFighter(bool boss)
     {
-        var f = new Fighter { boss = boss, hp = boss ? 14 : round-2 };
+        var f = new Fighter { boss = boss, hp = boss ? 14 : 1 };
         f.maxHp = f.hp;
         Transform entry = meleeSpawns.GetChild(sequence++ % meleeSpawns.childCount);
         var view = Instantiate(boss ? bossModel : duelistModel, entry.position, entry.rotation, combat);
@@ -187,7 +212,8 @@ public partial class LastStandGame
         if (target.exposed <= elapsed) { PlayFx(parryClash); Signal("PARRY TO BREAK GUARD",.8f); return; }
         target.exposed = 0;
         target.next = elapsed+.55f;
-        target.hp--;
+        int damage = target.boss && FlowActive ? 2 : 1;
+        target.hp = Mathf.Max(0, target.hp - damage);
         Signal(target.hp == 0 ? "ENEMY DOWN" : "DIRECT HIT",.65f);
         if (target.hp > 0) return;
         Destroy(target.root.gameObject);
