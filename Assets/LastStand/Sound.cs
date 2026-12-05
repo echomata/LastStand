@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public partial class LastStandGame
+{
+    AudioSource fxSource, rainSource;
+    readonly List<AudioClip> synthesized = new();
+
+    AudioSource Channel(string label, AudioClip clip = null, float volume = 1f)
+    {
+        var source = Group(label,transform,Vector3.zero).gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.volume = volume;
+        if (clip) { source.clip = clip; source.loop = true; source.Play(); }
+        return source;
+    }
+
+    void BuildAudio()
+    {
+        if (!sniperShot) sniperShot = Synthesize(0,.27f);
+        if (!swordStrike) swordStrike = Synthesize(1,.23f);
+        if (!parryClash) parryClash = Synthesize(2,.48f);
+        if (!rain) rain = Synthesize(3,3);
+        fxSource = Channel("Combat audio");
+        rainSource = Channel("Rain ambience",rain,.17f);
+        if (music) Channel("Score",music,.5f);
+    }
+
+    AudioClip Synthesize(int kind,float duration)
+    {
+        const int rate = 24000;
+        var samples = new float[Mathf.RoundToInt(duration*rate)];
+        var random = new System.Random(104+kind);
+        float low = 0;
+        for (int i=0;i<samples.Length;i++)
+        {
+            float t = (float)i/rate, phase = t/duration;
+            float n = (float)random.NextDouble()*2-1;
+            low = Mathf.Lerp(low,n,.16f);
+            float value;
+            if (kind==0) value = (.7f*n+.35f*Mathf.Sin(510*t))*Mathf.Exp(-24*t);
+            else if (kind==1) value = (low+.24f*n)*Mathf.Sin(Mathf.PI*phase);
+            else if (kind==2) value = (.42f*Mathf.Sin(6370*t)+.23f*Mathf.Sin(9850*t)+n*Mathf.Exp(-80*t)) * Mathf.Exp(-9*t);
+            else value = .42f*low+.13f*n;
+            samples[i] = Mathf.Clamp(value,-1,1);
+        }
+        var clip = AudioClip.Create(new[]{"Window shot","Blade swing","Steel clash","Rain bed"}[kind],samples.Length,1,rate,false);
+        clip.SetData(samples,0);
+        synthesized.Add(clip);
+        return clip;
+    }
+
+    void PlayFx(AudioClip clip) { if (clip) fxSource.PlayOneShot(clip); }
+
+    void ApplyVolume()
+    {
+        AudioListener.volume = master;
+        fxSource.volume = effects;
+        rainSource.volume = effects*.17f;
+    }
+
+    void ReleaseAudio()
+    {
+        foreach (var clip in synthesized) Destroy(clip);
+    }
+}
