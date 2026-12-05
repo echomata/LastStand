@@ -17,9 +17,6 @@ public class PlayerHealthHUD : MonoBehaviour
     [Tooltip("Left and right edges of the ten-segment bar in the original PNG, excluding the heart.")]
     [SerializeField] private Vector2 segmentRangePixels = new Vector2(267f, 1877f);
 
-    [Tooltip("Tint applied to the full bar. White preserves the colors of a replacement PNG.")]
-    [SerializeField] private Color healthColor = new Color(.98f, .61f, .27f);
-
     [Header("Layout (relative to 1920 x 1080)")]
     [SerializeField] private Vector2 bottomLeftMargin = new Vector2(24f, 24f);
     [SerializeField, Min(100f)] private float barWidth = 400f;
@@ -126,7 +123,7 @@ public class PlayerHealthHUD : MonoBehaviour
         _fullClip = CreateRect("FullHealthClip", root);
         _fullClip.sizeDelta = new Vector2(barWidth, _barHeight);
         _fullClip.gameObject.AddComponent<RectMask2D>();
-        CreateImage("FullHealth", _fullClip, fullHealthTexture).color = healthColor;
+        CreateImage("FullHealth", _fullClip, fullHealthTexture);
     }
 
     private RawImage CreateImage(string objectName, Transform parent, Texture2D texture)
@@ -135,6 +132,7 @@ public class PlayerHealthHUD : MonoBehaviour
         rect.sizeDelta = new Vector2(barWidth, _barHeight);
         RawImage image = rect.gameObject.AddComponent<RawImage>();
         image.texture = texture;
+        image.color = Color.white;
         image.uvRect = new Rect(artworkPixels.x / texture.width,
             artworkPixels.y / texture.height,
             artworkPixels.width / texture.width,

@@ -2938,7 +2938,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   fullHealthTexture: {fileID: 2800000, guid: c9794e781358499b82f8f695755612bc, type: 3}
   emptyHealthTexture: {fileID: 2800000, guid: 03cfea3f27354294be9bdeda7664cfda, type: 3}
-  healthColor: {r: 0.98, g: 0.61, b: 0.27, a: 1}
 --- !u!1 &338543826
 GameObject:
   m_ObjectHideFlags: 0

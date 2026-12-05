@@ -20,7 +20,7 @@ public partial class LastStandGame : MonoBehaviour
     const int MaxHealth = 10;
     public int CurrentHealth => health;
     public int MaximumHealth => MaxHealth;
-    public bool IsGameplayActive => page == Page.Play;
+    public bool IsGameplayActive => page == Page.Play && !IsScreenshotMode;
     public event System.Action<int, int> OnHealthChanged;
     const float ParryCooldown = .54f;
     float yaw, pitch, elapsed, roundStart, guardUntil, attackAt, guardAt, lastDamage;
@@ -97,9 +97,10 @@ public partial class LastStandGame : MonoBehaviour
     void Show(Page value)
     {
         page = value;
-        bool play = page == Page.Play;
-        Cursor.lockState = play ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !play;
+        bool play = page == Page.Play && !IsScreenshotMode;
+        bool cameraControl = play || IsScreenshotMode;
+        Cursor.lockState = cameraControl ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !cameraControl;
         blade.gameObject.SetActive(play);
         if (!play && fxSource) fxSource.Stop();
         UpdateMenuScreens();
@@ -114,13 +115,23 @@ public partial class LastStandGame : MonoBehaviour
 
     void OnApplicationFocus(bool focused)
     {
-        if (!focused && page == Page.Play) Show(Page.Pause);
+        if (!focused && !IsScreenshotMode && page == Page.Play) Show(Page.Pause);
     }
 
     void Update()
     {
         var keys = Keyboard.current;
         var mouse = Mouse.current;
+        if (keys != null && keys.f8Key.wasPressedThisFrame)
+        {
+            SetScreenshotMode(!IsScreenshotMode);
+            return;
+        }
+        if (IsScreenshotMode)
+        {
+            UpdateCamera(keys, mouse, Time.deltaTime);
+            return;
+        }
         if (keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             if (page == Page.Play) Show(Page.Pause);
@@ -144,12 +155,9 @@ public partial class LastStandGame : MonoBehaviour
         }
         float dt = Time.deltaTime;
         elapsed += dt;
+        UpdateCamera(keys, mouse, dt);
         if (mouse != null)
         {
-            Vector2 delta = mouse.delta.ReadValue() * sensitivity * .09f;
-            yaw = Mathf.Repeat(yaw + delta.x, 360f);
-            pitch = Mathf.Clamp(pitch - delta.y, -90f, 90f);
-            transform.rotation = Quaternion.Euler(pitch,yaw,0);
             if (mouse.rightButton.wasPressedThisFrame && elapsed >= guardAt + ParryCooldown)
             {
                 guardAt = elapsed;
@@ -161,13 +169,6 @@ public partial class LastStandGame : MonoBehaviour
                 Strike();
             }
         }
-        if (keys != null)
-        {
-            Vector3 input = new Vector3((keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0),0,
-                (keys.wKey.isPressed?1:0)-(keys.sKey.isPressed?1:0));
-            Vector3 pos = transform.position + Quaternion.Euler(0,yaw,0) * input.normalized * (dt * 4.6f);
-            transform.position = LimitMovement(pos);
-        }
         float swing = Mathf.Sin(Mathf.PI * Mathf.Clamp01((elapsed-attackAt)/.36f));
         float guard = Mathf.Clamp01((guardUntil-elapsed)*12);
         blade.localRotation = bladeRestRotation * Quaternion.Euler(18*swing,0,70*guard+86*swing);
@@ -176,7 +177,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void RunWave()
     {
-        if (page != Page.Play) return;
+        if (page != Page.Play || IsScreenshotMode) return;
         float age = elapsed - roundStart;
         int cap = round == 1 ? 2 : 3;
         if (round == 2) TickRoundTwoPattern(age);
@@ -220,7 +221,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void Hurt()
     {
-        if (page != Page.Play || godMode || elapsed-lastDamage < .45f) return;
+        if (page != Page.Play || IsScreenshotMode || godMode || elapsed-lastDamage < .45f) return;
         lastDamage = elapsed;
         SetHealth(health - 1);
         if (health == 0) Show(Page.Defeat);

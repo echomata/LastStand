@@ -21,6 +21,7 @@ public sealed class UIHitboxDebugger : MonoBehaviour
     void OnGUI()
     {
         if (!showHitboxes || Event.current.type != EventType.Repaint) return;
+        if (TryGetComponent<LastStandGame>(out var game) && game.IsScreenshotMode) return;
         label ??= new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
         label.normal.textColor = Color.white;
         var oldMatrix = GUI.matrix;

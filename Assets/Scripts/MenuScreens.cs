@@ -27,11 +27,11 @@ public partial class LastStandGame
 
     void UpdateMenuScreens()
     {
-        mainScreen.SetVisible(page == Page.Main, mainMenu);
-        pauseScreen.SetVisible(page == Page.Pause, pauseMenu);
-        victoryScreen.SetVisible(page == Page.Victory, victory);
-        loseScreen.SetVisible(page == Page.Defeat, defeat);
-        exitScreen.SetVisible(page == Page.Exit, exitConfirmation);
+        mainScreen.SetVisible(page == Page.Main && !IsScreenshotMode, mainMenu);
+        pauseScreen.SetVisible(page == Page.Pause && !IsScreenshotMode, pauseMenu);
+        victoryScreen.SetVisible(page == Page.Victory && !IsScreenshotMode, victory);
+        loseScreen.SetVisible(page == Page.Defeat && !IsScreenshotMode, defeat);
+        exitScreen.SetVisible(page == Page.Exit && !IsScreenshotMode, exitConfirmation);
     }
 
     bool HasPngMenu => page switch

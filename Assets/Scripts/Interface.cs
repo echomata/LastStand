@@ -62,7 +62,7 @@ public partial class LastStandGame
 
     void OnGUI()
     {
-        if (!eye) return;
+        if (!eye || IsScreenshotMode) return;
         type ??= new GUIStyle(GUI.skin.label);
         action ??= new GUIStyle(GUIStyle.none);
         float scale = Mathf.Min(Screen.width/1024f,Screen.height/640f);
