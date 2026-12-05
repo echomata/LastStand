@@ -2674,6 +2674,13 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
+  - component: {fileID: 330585550}
+  - component: {fileID: 330585551}
+  - component: {fileID: 330585552}
+  - component: {fileID: 330585553}
+  - component: {fileID: 330585554}
+  - component: {fileID: 330585555}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2812,6 +2819,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21d0947b109e48bab2895c89c59fc835, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  roundOneAimTime: 1.95
+  roundTwoAimTime: 1.45
+  fasterRoundTwoAimTime: 1.15
+  aimReductionPerRound: 0.1
+  bulletFlightTime: 0.18
+  staggerRecoveryMargin: 0.06
+  patternRestSeconds: 0.8
+  sniperParriesForFlow: 5
+  flowDurationSeconds: 10
   mainMenu: {fileID: 0}
   pauseMenu: {fileID: 0}
   exitConfirmation: {fileID: 0}
@@ -2822,6 +2838,8 @@ MonoBehaviour:
   parryClash: {fileID: 0}
   rain: {fileID: 0}
   music: {fileID: 0}
+  roundTwoDuration: 60
+  roundThreeDuration: 60
   street: {fileID: 1380431968}
   movementBounds: {fileID: 215471089}
   meleeSpawns: {fileID: 1664944792}
@@ -2834,6 +2852,93 @@ MonoBehaviour:
   amber: {fileID: 2100000, guid: 075fdd806f984664a8c82c9db1c6ea96, type: 2}
   neon: {fileID: 2100000, guid: e46bbeb9c35bf3147a692b45ffc6bdf0, type: 2}
   brass: {fileID: 2100000, guid: 3d40690550cdeb443a8001194ceac49d, type: 2}
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ca7db2e0604911b5a4dbcf28348378, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8c0a528984d43348e193e5f3eff41d9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17e31782f8e249258c78bfd93de61ba2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 209200c853014503bd40cf47201d29eb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b6569349ea44c79758580f3dc6bd26, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100c53cf078b4b669e517e3c16408a45, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &330585555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c54b89fd1fc24cf9a1cf4e83d5b1cdb1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  fullHealthTexture: {fileID: 2800000, guid: c9794e781358499b82f8f695755612bc, type: 3}
+  emptyHealthTexture: {fileID: 2800000, guid: 03cfea3f27354294be9bdeda7664cfda, type: 3}
+  healthColor: {r: 0.98, g: 0.61, b: 0.27, a: 1}
 --- !u!1 &338543826
 GameObject:
   m_ObjectHideFlags: 0
@@ -11931,7 +12036,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1380431968}
   m_Layer: 0
-  m_Name: Mercer Street
+  m_Name: City
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

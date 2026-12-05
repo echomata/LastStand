@@ -5,12 +5,24 @@ public partial class LastStandGame
     [Header("Sniper timing (seconds)")]
     [SerializeField, Min(.01f), Tooltip("Time for the first round's ring to shrink to its minimum radius.")]
     float roundOneAimTime = 1.95f;
-    [SerializeField, Min(.01f), Tooltip("Ring shrink time in round two.")]
+    [SerializeField, Min(.01f), InspectorName("Round One Second Half Aim Time"), Tooltip("Ring shrink time after the halfway point in round one. Also supplies the original baseline for rounds three onward.")]
     float roundTwoAimTime = 1.45f;
+    [SerializeField, Min(.01f), Tooltip("Faster ring shrink time throughout round two.")]
+    float fasterRoundTwoAimTime = 1.15f;
     [SerializeField, Min(0f), Tooltip("Seconds removed from the shrink time per round after round two.")]
     float aimReductionPerRound = .10f;
     [SerializeField, Min(.01f), Tooltip("Time from the shot sound and tracer launch to impact, when parry is checked.")]
     float bulletFlightTime = .18f;
+
+    [Header("Round two patterns")]
+    [SerializeField, Min(.01f), Tooltip("Extra time between staggered shots after the player's parry cooldown. Default spacing is 0.60 seconds.")]
+    float staggerRecoveryMargin = .06f;
+    [SerializeField, Min(0f), Tooltip("Breathing room after a complete line of shots.")]
+    float patternRestSeconds = .8f;
+    int roundTwoPatternNumber;
+    int roundTwoSinglesRemaining;
+    bool roundTwoStaggered, roundTwoSingle;
+    float nextRoundTwoPattern;
 
     [Header("Boss Flow State")]
     [SerializeField, Min(1)] int sniperParriesForFlow = 5;
@@ -18,6 +30,30 @@ public partial class LastStandGame
     int flowParries;
     float flowUntil;
     bool FlowActive => elapsed < flowUntil;
+
+    void GetSniperTiming(out float aimTime, out float aimInterval, out float spawnInterval)
+    {
+        if (round == 1)
+        {
+            bool opening = elapsed - roundStart < RoundDuration * .5f;
+            aimTime = opening ? roundOneAimTime : roundTwoAimTime;
+            aimInterval = opening ? 2.25f : 1.52f;
+            spawnInterval = opening ? 4.5f : 3.2f;
+        }
+        else if (round == 2)
+        {
+            aimTime = fasterRoundTwoAimTime;
+            aimInterval = 1.24f;
+            spawnInterval = 2.6f;
+        }
+        else
+        {
+            aimTime = roundTwoAimTime - (round - 2) * aimReductionPerRound;
+            aimInterval = 1.8f - round * .14f;
+            spawnInterval = 3.2f;
+        }
+        aimTime = Mathf.Max(.01f, aimTime);
+    }
 
     enum ShotState { Waiting, Aiming, Flying, Returning }
     sealed class Sniper
@@ -37,17 +73,69 @@ public partial class LastStandGame
         public float impact, windup, next, exposed, sweptUntil;
     }
 
-    void SpawnSniper()
+    void SpawnSniper(int slot = -1)
     {
-        int slot = Random.Range(0,windows.Count);
-        for (int i=0;i<windows.Count;i++)
+        if (slot < 0)
         {
-            if (!snipers.Exists(other=>other.root.position == windows[slot].transform.position)) break;
-            slot = (slot+1)%windows.Count;
+            slot = Random.Range(0,windows.Count);
+            for (int i=0;i<windows.Count;i++)
+            {
+                if (!snipers.Exists(other=>other.root.position == windows[slot].transform.position)) break;
+                slot = (slot+1)%windows.Count;
+            }
         }
         var view = Instantiate(sniperModel, windows[slot].transform.position, Quaternion.identity, combat);
         var s = new Sniper { root = view.transform, tracer = view.tracer, circle = view.circle, ready = elapsed + .45f };
         snipers.Add(s);
+    }
+
+    void BeginSniperAim(Sniper sniper, float duration)
+    {
+        sniper.state = ShotState.Aiming;
+        sniper.start = elapsed;
+        sniper.duration = Mathf.Max(.01f, duration);
+        sniper.circle.sharedMaterial = sniperModel.circle.sharedMaterial;
+        sniper.circle.enabled = true;
+    }
+
+    void TickRoundTwoPattern(float age)
+    {
+        if (age >= RoundDuration) finalSniper = true;
+        if (elapsed < nextRoundTwoPattern || snipers.Exists(s => s.state != ShotState.Waiting)) return;
+        if (snipers.Count == 0)
+        {
+            if (finalSniper || windows.Count == 0) return;
+            roundTwoSingle = roundTwoSinglesRemaining > 0;
+            if (roundTwoSingle)
+            {
+                SpawnSniper();
+                roundTwoSinglesRemaining--;
+                roundTwoStaggered = false;
+            }
+            else
+            {
+                // Pick adjacent windows on one floor so the entire line can be faced together.
+                float floor = windows[Random.Range(0, windows.Count)].transform.position.y;
+                var row = windows.FindAll(w => Mathf.Abs(w.transform.position.y - floor) < .25f);
+                row.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+                int count = Mathf.Min(3, row.Count);
+                int first = Random.Range(0, row.Count - count + 1);
+                bool reverse = roundTwoPatternNumber % 4 == 3;
+                for (int i = 0; i < count; i++)
+                {
+                    int column = reverse ? first + count - 1 - i : first + i;
+                    SpawnSniper(windows.IndexOf(row[column]));
+                }
+                roundTwoStaggered = roundTwoPatternNumber % 2 == 1;
+                roundTwoPatternNumber++;
+                roundTwoSinglesRemaining = Random.Range(1, 3);
+            }
+        }
+        float spacing = roundTwoStaggered ? ParryCooldown + Mathf.Max(.01f, staggerRecoveryMargin) : 0f;
+        for (int i = 0; i < snipers.Count; i++)
+            BeginSniperAim(snipers[i], fasterRoundTwoAimTime + i * spacing);
+        nextRoundTwoPattern = elapsed + Mathf.Max(.01f, fasterRoundTwoAimTime) +
+            (snipers.Count - 1) * spacing + bulletFlightTime + .2f + patternRestSeconds;
     }
 
     void TickSnipers()
@@ -56,15 +144,11 @@ public partial class LastStandGame
         foreach (var s in snipers)
             if (s.state == ShotState.Waiting && s.ready <= elapsed && (candidate == null || s.ready < candidate.ready))
                 candidate = s;
-        if (candidate != null && !FlowActive && elapsed >= nextAim)
+        if (round != 2 && candidate != null && !FlowActive && elapsed >= nextAim)
         {
-            candidate.state = ShotState.Aiming;
-            candidate.start = elapsed;
-            candidate.duration = Mathf.Max(.01f, round == 1 ? roundOneAimTime :
-                roundTwoAimTime - (round - 2) * aimReductionPerRound);
-            candidate.circle.sharedMaterial = sniperModel.circle.sharedMaterial;
-            candidate.circle.enabled = true;
-            nextAim = elapsed + (round == 1 ? 2.25f : 1.8f-round*.14f);
+            GetSniperTiming(out float aimTime, out float aimInterval, out _);
+            BeginSniperAim(candidate, aimTime);
+            nextAim = elapsed + aimInterval;
         }
         for (int i=snipers.Count-1;i>=0;i--)
         {
@@ -111,7 +195,7 @@ public partial class LastStandGame
                 }
                 else
                 {
-                    if (Vector3.Distance(transform.position,s.to)<1.15f) Hurt(8);
+                    if (Vector3.Distance(transform.position,s.to)<1.15f) Hurt();
                     s.tracer.gameObject.SetActive(false);
                     s.state = ShotState.Waiting;
                     s.ready = elapsed+1.25f;
@@ -193,7 +277,7 @@ public partial class LastStandGame
                 PlayFx(parryClash);
                 Signal("GUARD BROKEN   /   STRIKE",1);
             }
-            else { PlayFx(swordStrike); Hurt(f.boss?16:10); }
+            else { PlayFx(swordStrike); Hurt(); }
         }
     }
 
@@ -216,6 +300,12 @@ public partial class LastStandGame
         target.hp = Mathf.Max(0, target.hp - damage);
         Signal(target.hp == 0 ? "ENEMY DOWN" : "DIRECT HIT",.65f);
         if (target.hp > 0) return;
+        if (target.boss)
+        {
+            ClearEnemies();
+            FinishRound();
+            return;
+        }
         Destroy(target.root.gameObject);
         fighters.Remove(target);
     }

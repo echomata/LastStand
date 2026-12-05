@@ -31,8 +31,8 @@ public partial class LastStandGame
         PlayerPrefs.Save();
     }
 
-    void OpenExit() { exitReturn = page; Show(Page.Exit); }
-    void OpenSettings() { settingsReturn = page; Show(Page.Settings); }
+    public void OpenExit() { exitReturn = page; Show(Page.Exit); }
+    public void OpenSettings() { settingsReturn = page; Show(Page.Settings); }
 
     void Panel(Rect rect, Color color)
     {
@@ -78,6 +78,7 @@ public partial class LastStandGame
 
     void Menu()
     {
+        if (HasPngMenu) return;
         Texture2D art = page switch { Page.Main=>mainMenu, Page.Pause=>pauseMenu, Page.Exit=>exitConfirmation,
             Page.Victory=>victory, Page.Defeat=>defeat, _=>null };
         if (art) GUI.DrawTexture(new Rect(0,0,width,height),art,ScaleMode.ScaleToFit);
@@ -104,20 +105,13 @@ public partial class LastStandGame
             if (Button(x,top+65,"Keep playing")) Show(exitReturn);
             if (Button(x,top+112,"Settings")) OpenSettings();
             if (Button(x,top+159,"Confirm exit"))
-            {
-                SaveSettings();
-#if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
-#else
-                Application.Quit();
-#endif
-            }
+                ConfirmExit();
         }
         else
         {
             Label(new Rect(x,top,320,65),$"Round {round} of 5    /    {Clock(elapsed)}\n{deflections} shots returned",18,paper);
             if (Button(x,top+78,"Play again")) Begin();
-            if (Button(x,top+125,"Main menu")) { ResetPose(); Show(Page.Main); }
+            if (Button(x,top+125,"Main menu")) ReturnToMainMenu();
             if (Button(x,top+172,"Exit game")) OpenExit();
         }
     }
@@ -166,10 +160,7 @@ public partial class LastStandGame
         Panel(new Rect(cx-2,cy-2,4,4),elapsed<=guardUntil?cyan:paper);
         if (elapsed<noticeUntil)
             Label(new Rect(cx-240,cy+48,480,40),notice,20,cyan,true,TextAnchor.MiddleCenter);
-        Panel(new Rect(26,height-69,204,53),new Color(.02f,.04f,.06f,.84f));
-        Label(new Rect(37,height-65,184,24),godMode ? "GOD MODE    "+health : "VITALITY    "+health,15,paper,true);
-        Panel(new Rect(38,height-37,177,7),new Color(.25f,.19f,.17f));
-        Panel(new Rect(38,height-37,177f*health/MaxHealth,7),signal);
+        if (godMode) Label(new Rect(26,height-100,204,25),"GOD MODE",15,cyan,true);
         if (round<=3 && elapsed-roundStart<9)
             Label(new Rect(cx-360,height-131,720,42),round<3?"Face the shrinking ring. Right-click as the shot leaves the window.":
                 "Watch the raised sword. Parry at impact, then left-click to counter.",17,paper,true,TextAnchor.MiddleCenter);
