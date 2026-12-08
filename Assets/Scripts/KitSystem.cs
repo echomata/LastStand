@@ -18,6 +18,9 @@ public partial class LastStandGame
     [SerializeField, Min(.1f)] float ricochetRadius = 6f;
     [SerializeField, Min(.1f)] float parryGodRespawnDelay = 1.5f;
     [SerializeField] Key deflectionToggleKey = Key.R;
+    [SerializeField, Min(.1f), Tooltip("Leap's maximum height above the street, in Unity units.")]
+    float leapHeight = 3f;
+    const float JumpGravity = 18f;
     float jumpOffset, jumpVelocity;
     bool blockingBullets;
     string KitName => SelectedKit == Kit.ParryGod ? "Parry God" : SelectedKit.ToString();
@@ -62,10 +65,10 @@ public partial class LastStandGame
     void UpdateJump(Keyboard keys, float dt)
     {
         if (HasLeap && keys != null && keys.spaceKey.wasPressedThisFrame && jumpOffset <= 0)
-            jumpVelocity = 6.2f;
+            jumpVelocity = Mathf.Sqrt(2f * JumpGravity * leapHeight);
         if (jumpVelocity == 0 && jumpOffset == 0) return;
-        jumpVelocity -= 18f * dt;
-        jumpOffset = Mathf.Max(0, jumpOffset + jumpVelocity * dt);
+        jumpOffset = Mathf.Max(0, jumpOffset + jumpVelocity * dt - .5f * JumpGravity * dt * dt);
+        jumpVelocity -= JumpGravity * dt;
         if (jumpOffset == 0) jumpVelocity = 0;
         Vector3 position = transform.position;
         position.y = startPosition.y + jumpOffset;
@@ -93,9 +96,9 @@ public partial class LastStandGame
             }
         }
         if (brawler && round == 1) return;
-        if (round == 2 && !brawler)
+        if (UsesSniperPatterns)
         {
-            TickRoundTwoPattern(age);
+            TickSniperPattern(age);
             return;
         }
         int sniperCap = brawler && round <= 2 ? round :

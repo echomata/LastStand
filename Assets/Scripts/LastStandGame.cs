@@ -37,7 +37,6 @@ public partial class LastStandGame : MonoBehaviour
     };
     readonly List<Sniper> snipers = new();
     readonly List<Fighter> fighters = new();
-    static readonly string[] titles = { "First light", "Crossfire", "Close quarters", "Steel rain", "The Warden" };
 
     void Start()
     {
@@ -59,11 +58,16 @@ public partial class LastStandGame : MonoBehaviour
 
     void ClearEnemies()
     {
-        foreach (var s in snipers) Destroy(s.root.gameObject);
+        ClearSnipers();
         foreach (var f in fighters) Destroy(f.root.gameObject);
-        snipers.Clear();
         fighters.Clear();
         ClearDeflectedShots();
+    }
+
+    void ClearSnipers()
+    {
+        foreach (var s in snipers) Destroy(s.root.gameObject);
+        snipers.Clear();
     }
 
     void Begin()
@@ -88,11 +92,11 @@ public partial class LastStandGame : MonoBehaviour
         round++;
         flowParries = 0;
         flowUntil = 0;
-        roundTwoPatternNumber = 0;
-        roundTwoStaggered = false;
-        roundTwoSingle = false;
-        roundTwoSinglesRemaining = Random.Range(1, 3);
-        nextRoundTwoPattern = elapsed;
+        sniperPatternNumber = 0;
+        staggeredSniperPattern = false;
+        singleSniperPattern = false;
+        sniperSinglesRemaining = Random.Range(1, 3);
+        nextSniperPattern = elapsed;
         roundStart = elapsed;
         nextSniper = nextFighter = nextAim = nextSwing = elapsed;
         finalSniper = bossSpawned = false;
@@ -100,7 +104,7 @@ public partial class LastStandGame : MonoBehaviour
         Vector3 position = transform.position;
         position.y = startPosition.y;
         transform.position = position;
-        Signal(titles[round-1].ToUpperInvariant(), 2.5f);
+        noticeUntil = elapsed;
     }
 
     void Show(Page value)

@@ -129,10 +129,10 @@ public partial class LastStandGame
         float cx = width/2, cy = height/2;
         Color cyan = new Color(.4f,.93f,.95f);
         if (elapsed-lastDamage<.22f) Panel(new Rect(0,0,width,height),new Color(.8f,.04f,.02f,.18f));
-        Panel(new Rect(24,20,270,70),new Color(.02f,.04f,.06f,.86f));
-        Label(new Rect(38,24,255,27),$"ROUND  {round} / 5     {titles[round-1].ToUpperInvariant()}",16,signal,true);
-        string remaining = finalSniper ? "Clear the street" : "Hold the line   "+Clock(Mathf.Ceil(Mathf.Max(0,RoundDuration-elapsed+roundStart)));
-        Label(new Rect(38,54,250,23),remaining,16,paper);
+        Label(new Rect(cx-150,24,300,32),$"ROUND {round} / 5",21,paper,true,TextAnchor.MiddleCenter);
+        int seconds = Mathf.CeilToInt(Mathf.Max(0,RoundDuration-elapsed+roundStart));
+        string remaining = round == 5 ? "Defeat the boss" : finalSniper || seconds == 0 ? "Clear the street" : $"Survive for: {seconds}s";
+        Label(new Rect(26,24,300,32),remaining,21,paper,true);
         Label(new Rect(width-180,24,150,32),Clock(elapsed),21,paper,true,TextAnchor.MiddleRight);
         Panel(new Rect(cx-2,cy-2,4,4),elapsed<=guardUntil?cyan:paper);
         if (elapsed<noticeUntil)
@@ -140,11 +140,11 @@ public partial class LastStandGame
         if (godMode) Label(new Rect(26,height-100,204,25),"GOD MODE",15,cyan,true);
         string kitStatus = SelectedUpgrade == Upgrade.None ? KitName : KitName + " / " +
             (SelectedUpgrade == Upgrade.EliteSlayer ? "Elite Slayer" : SelectedUpgrade.ToString());
-        Label(new Rect(width-350,height-42,325,26),kitStatus,15,paper,true,TextAnchor.MiddleRight);
+        Label(new Rect(cx-270,height-42,540,26),kitStatus,15,paper,true,TextAnchor.MiddleCenter);
         if (SelectedKit == Kit.ParryGod)
         {
             string mode = ActiveDeflectionMode == DeflectionMode.AutoReturn ? "AUTO-RETURN" : "CROSSHAIR AIM";
-            Label(new Rect(cx-270,96,540,30),$"{mode}    /    {deflectionToggleKey} TO SWITCH",18,cyan,true,TextAnchor.MiddleCenter);
+            Label(new Rect(cx-270,height-78,540,30),$"{mode}    /    {deflectionToggleKey} TO SWITCH",18,cyan,true,TextAnchor.MiddleCenter);
         }
         if (round<=3 && elapsed-roundStart<9)
         {
@@ -152,10 +152,10 @@ public partial class LastStandGame
             {
                 Kit.Brawler => "LMB cleaves enemies. Hold RMB to block sniper bullets.",
                 Kit.ParryGod => $"RMB parries. Crosshair Aim targets ground enemies. {deflectionToggleKey} switches modes.",
-                _ => HasLeap ? "Space jumps over low sweeps. RMB parries; LMB counters." :
+                _ => HasLeap ? "Space leaps over ground attacks. RMB parries; LMB counters." :
                     "RMB parries on impact. LMB counters after breaking a sword guard."
             };
-            Label(new Rect(cx-390,height-131,780,42),help,17,paper,true,TextAnchor.MiddleCenter);
+            Label(new Rect(cx-390,height-135,780,42),help,17,paper,true,TextAnchor.MiddleCenter);
         }
         foreach (var f in fighters)
         {
@@ -165,11 +165,11 @@ public partial class LastStandGame
                 ? $"FLOW STATE    2× DAMAGE    {Mathf.CeilToInt(flowUntil - elapsed)}s"
                 : $"FLOW    {flowParries}/{sniperParriesForFlow} SNIPER PARRIES";
             if (HasFlow)
-                Label(new Rect(cx-w/2,height-114,w,26),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
-            Label(new Rect(cx-w/2,height-88,w,32),"THE WARDEN",21,paper,true,TextAnchor.MiddleCenter);
-            Panel(new Rect(cx-w/2-2,height-52,w+4,15),brass.color);
-            Panel(new Rect(cx-w/2,height-50,w,11),new Color(.13f,.06f,.06f));
-            Panel(new Rect(cx-w/2,height-50,w*f.hp/f.maxHp,11),new Color(.7f,.16f,.12f));
+                Label(new Rect(cx-w/2,height-78,w,30),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
+            Label(new Rect(cx-w/2,68,w,32),"THE WARDEN",21,paper,true,TextAnchor.MiddleCenter);
+            Panel(new Rect(cx-w/2-2,104,w+4,15),brass.color);
+            Panel(new Rect(cx-w/2,106,w,11),new Color(.13f,.06f,.06f));
+            Panel(new Rect(cx-w/2,106,w*f.hp/f.maxHp,11),new Color(.7f,.16f,.12f));
         }
     }
 }
