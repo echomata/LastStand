@@ -10,10 +10,10 @@ public partial class LastStandGame : MonoBehaviour
     public AudioClip sniperShot, swordStrike, parryClash, rain, music;
 
     [Header("Round lengths (seconds)")]
-    [SerializeField, Min(1f)] float roundTwoDuration = 90f;
-    [SerializeField, Min(1f)] float roundThreeDuration = 90f;
+    [SerializeField, Min(1f)] float roundTwoDuration = 60f;
+    [SerializeField, Min(1f)] float roundThreeDuration = 60f;
 
-    enum Page { Main, Play, Pause, Settings, Exit, Victory, Defeat }
+    enum Page { Main, Play, Pause, Settings, Exit, Victory, Defeat, KitSelection, UpgradeSelection }
     Page page, settingsReturn, exitReturn;
     Camera eye;
     bool godMode;
@@ -63,6 +63,7 @@ public partial class LastStandGame : MonoBehaviour
         foreach (var f in fighters) Destroy(f.root.gameObject);
         snipers.Clear();
         fighters.Clear();
+        ClearDeflectedShots();
     }
 
     void Begin()
@@ -73,9 +74,13 @@ public partial class LastStandGame : MonoBehaviour
         round = deflections = sequence = 0;
         SetHealth(MaxHealth);
         guardUntil = attackAt = guardAt = lastDamage = -10;
+        SelectedKit = Kit.Balanced;
+        SelectedUpgrade = Upgrade.None;
+        ActiveDeflectionMode = DeflectionMode.AutoReturn;
+        jumpOffset = jumpVelocity = 0;
+        blockingBullets = false;
         ResetPose();
-        Show(Page.Play);
-        NextRound();
+        Show(Page.KitSelection);
     }
 
     void NextRound()
@@ -91,6 +96,10 @@ public partial class LastStandGame : MonoBehaviour
         roundStart = elapsed;
         nextSniper = nextFighter = nextAim = nextSwing = elapsed;
         finalSniper = bossSpawned = false;
+        jumpOffset = jumpVelocity = 0;
+        Vector3 position = transform.position;
+        position.y = startPosition.y;
+        transform.position = position;
         Signal(titles[round-1].ToUpperInvariant(), 2.5f);
     }
 
@@ -103,6 +112,7 @@ public partial class LastStandGame : MonoBehaviour
         Cursor.visible = !cameraControl;
         blade.gameObject.SetActive(play);
         if (!play && fxSource) fxSource.Stop();
+        if (!play) blockingBullets = false;
         UpdateMenuScreens();
         healthHud.SetVisible(play);
     }
@@ -142,6 +152,8 @@ public partial class LastStandGame : MonoBehaviour
             return;
         }
         if (page != Page.Play) return;
+        if (keys != null && deflectionToggleKey != Key.None && keys[deflectionToggleKey].wasPressedThisFrame)
+            ToggleDeflectionMode();
         if (keys != null && keys.f5Key.wasPressedThisFrame)
         {
             godMode = !godMode;
@@ -156,6 +168,8 @@ public partial class LastStandGame : MonoBehaviour
         float dt = Time.deltaTime;
         elapsed += dt;
         UpdateCamera(keys, mouse, dt);
+        UpdateJump(keys, dt);
+        blockingBullets = SelectedKit == Kit.Brawler && mouse != null && mouse.rightButton.isPressed;
         if (mouse != null)
         {
             if (mouse.rightButton.wasPressedThisFrame && elapsed >= guardAt + ParryCooldown)
@@ -163,14 +177,14 @@ public partial class LastStandGame : MonoBehaviour
                 guardAt = elapsed;
                 guardUntil = elapsed + .32f;
             }
-            if (mouse.leftButton.wasPressedThisFrame && elapsed >= attackAt + .44f)
+            if (SelectedKit != Kit.ParryGod && mouse.leftButton.wasPressedThisFrame && elapsed >= attackAt + .44f)
             {
                 attackAt = elapsed;
                 Strike();
             }
         }
         float swing = Mathf.Sin(Mathf.PI * Mathf.Clamp01((elapsed-attackAt)/.36f));
-        float guard = Mathf.Clamp01((guardUntil-elapsed)*12);
+        float guard = blockingBullets ? 1 : Mathf.Clamp01((guardUntil-elapsed)*12);
         blade.localRotation = bladeRestRotation * Quaternion.Euler(18*swing,0,70*guard+86*swing);
         RunWave();
     }
@@ -179,37 +193,33 @@ public partial class LastStandGame : MonoBehaviour
     {
         if (page != Page.Play || IsScreenshotMode) return;
         float age = elapsed - roundStart;
-        int cap = round == 1 ? 2 : 3;
-        if (round == 2) TickRoundTwoPattern(age);
-        else if (!finalSniper && !FlowActive && elapsed >= nextSniper && snipers.Count < Mathf.Min(cap, windows.Count))
-        {
-            SpawnSniper();
-            finalSniper = age >= RoundDuration && (round != 5 || fighters.Count == 0);
-            GetSniperTiming(out _, out _, out float spawnInterval);
-            nextSniper = elapsed + spawnInterval;
-        }
-        if (round == 5 && !bossSpawned)
-        {
-            SpawnFighter(true);
-            bossSpawned = true;
-        }
-        if ((round == 3 || round == 4) && age < RoundDuration && elapsed >= nextFighter &&
-            fighters.Count < (round == 3 ? 1 : 2))
-        {
-            SpawnFighter(false);
-            nextFighter = elapsed + (round == 3 ? 6 : 4);
-        }
+        SpawnWaveEnemies(age);
         TickSnipers();
         if (page != Page.Play) return;
+        TickDeflectedShots();
+        if (page != Page.Play) return;
         TickFighters();
+        if (SelectedKit == Kit.Brawler && round < 5 && age >= RoundDuration && fighters.Count == 0)
+        {
+            ClearEnemies();
+            FinishRound();
+            return;
+        }
         if (page != Page.Play || !finalSniper || snipers.Count + fighters.Count != 0) return;
         FinishRound();
     }
 
     void FinishRound()
     {
+        if (!IsGameplayActive) return;
+        ClearDeflectedShots();
         SetHealth(MaxHealth);
         if (round == 5) Show(Page.Victory);
+        else if (round == 2)
+        {
+            ClearEnemies();
+            Show(Page.UpgradeSelection);
+        }
         else NextRound();
     }
 

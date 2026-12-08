@@ -8,6 +8,8 @@ public partial class LastStandGame
     GameOverController loseScreen;
     ExitConfirmationController exitScreen;
     PlayerHealthHUD healthHud;
+    KitSelectionController kitScreen;
+    UpgradeSelectionController upgradeScreen;
 
     void InitializeMenus()
     {
@@ -18,6 +20,8 @@ public partial class LastStandGame
         exitScreen = GetMenu<ExitConfirmationController>();
         GetMenu<UIHitboxDebugger>();
         healthHud = GetMenu<PlayerHealthHUD>();
+        kitScreen = GetMenu<KitSelectionController>();
+        upgradeScreen = GetMenu<UpgradeSelectionController>();
     }
 
     T GetMenu<T>() where T : Component
@@ -32,6 +36,8 @@ public partial class LastStandGame
         victoryScreen.SetVisible(page == Page.Victory && !IsScreenshotMode, victory);
         loseScreen.SetVisible(page == Page.Defeat && !IsScreenshotMode, defeat);
         exitScreen.SetVisible(page == Page.Exit && !IsScreenshotMode, exitConfirmation);
+        kitScreen.SetVisible(page == Page.KitSelection && !IsScreenshotMode, null);
+        upgradeScreen.SetVisible(page == Page.UpgradeSelection && !IsScreenshotMode, upgradeScreen.KitArtwork);
     }
 
     bool HasPngMenu => page switch
@@ -41,6 +47,8 @@ public partial class LastStandGame
         Page.Victory => victoryScreen && victoryScreen.HasArtwork,
         Page.Defeat => loseScreen && loseScreen.HasArtwork,
         Page.Exit => exitScreen && exitScreen.HasArtwork,
+        Page.KitSelection => kitScreen && kitScreen.HasArtwork,
+        Page.UpgradeSelection => upgradeScreen && upgradeScreen.HasArtwork,
         _ => false
     };
 

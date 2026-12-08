@@ -79,6 +79,11 @@ public partial class LastStandGame
     void Menu()
     {
         if (HasPngMenu) return;
+        if (page == Page.KitSelection || page == Page.UpgradeSelection)
+        {
+            SelectionMenu();
+            return;
+        }
         Texture2D art = page switch { Page.Main=>mainMenu, Page.Pause=>pauseMenu, Page.Exit=>exitConfirmation,
             Page.Victory=>victory, Page.Defeat=>defeat, _=>null };
         if (art) GUI.DrawTexture(new Rect(0,0,width,height),art,ScaleMode.ScaleToFit);
@@ -92,7 +97,8 @@ public partial class LastStandGame
         if (page == Page.Settings) { SettingsPanel(x,top); return; }
         if (page == Page.Main || page == Page.Pause)
         {
-            Label(new Rect(x,top,324,72),"WASD   Move       Mouse   Look\nRMB   Parry on impact\nLMB   Strike after a sword parry",16,paper);
+            Label(new Rect(x,top,324,72),page == Page.Main ?
+                "WASD   Move       Mouse   Look\nChoose your kit before round one.\nEach kit has its own combat rules." : KitControls,16,paper);
             top += 94;
             if (Button(x,top,page==Page.Main?"Enter the street":"Resume"))
             { if (page==Page.Main) Begin(); else Show(Page.Play); }
@@ -161,9 +167,25 @@ public partial class LastStandGame
         if (elapsed<noticeUntil)
             Label(new Rect(cx-240,cy+48,480,40),notice,20,cyan,true,TextAnchor.MiddleCenter);
         if (godMode) Label(new Rect(26,height-100,204,25),"GOD MODE",15,cyan,true);
+        string kitStatus = SelectedUpgrade == Upgrade.None ? KitName : KitName + " / " +
+            (SelectedUpgrade == Upgrade.EliteSlayer ? "Elite Slayer" : SelectedUpgrade.ToString());
+        Label(new Rect(width-350,height-42,325,26),kitStatus,15,paper,true,TextAnchor.MiddleRight);
+        if (SelectedKit == Kit.ParryGod)
+        {
+            string mode = ActiveDeflectionMode == DeflectionMode.AutoReturn ? "AUTO-RETURN" : "CROSSHAIR AIM";
+            Label(new Rect(cx-270,96,540,30),$"{mode}    /    {deflectionToggleKey} TO SWITCH",18,cyan,true,TextAnchor.MiddleCenter);
+        }
         if (round<=3 && elapsed-roundStart<9)
-            Label(new Rect(cx-360,height-131,720,42),round<3?"Face the shrinking ring. Right-click as the shot leaves the window.":
-                "Watch the raised sword. Parry at impact, then left-click to counter.",17,paper,true,TextAnchor.MiddleCenter);
+        {
+            string help = SelectedKit switch
+            {
+                Kit.Brawler => "LMB cleaves enemies. Hold RMB to block sniper bullets.",
+                Kit.ParryGod => $"RMB parries. Crosshair Aim targets ground enemies. {deflectionToggleKey} switches modes.",
+                _ => HasLeap ? "Space jumps over low sweeps. RMB parries; LMB counters." :
+                    "RMB parries on impact. LMB counters after breaking a sword guard."
+            };
+            Label(new Rect(cx-390,height-131,780,42),help,17,paper,true,TextAnchor.MiddleCenter);
+        }
         foreach (var f in fighters)
         {
             if (!f.boss) continue;
@@ -171,7 +193,8 @@ public partial class LastStandGame
             string flow = FlowActive
                 ? $"FLOW STATE    2× DAMAGE    {Mathf.CeilToInt(flowUntil - elapsed)}s"
                 : $"FLOW    {flowParries}/{sniperParriesForFlow} SNIPER PARRIES";
-            Label(new Rect(cx-w/2,height-114,w,26),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
+            if (HasFlow)
+                Label(new Rect(cx-w/2,height-114,w,26),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
             Label(new Rect(cx-w/2,height-88,w,32),"THE WARDEN",21,paper,true,TextAnchor.MiddleCenter);
             Panel(new Rect(cx-w/2-2,height-52,w+4,15),brass.color);
             Panel(new Rect(cx-w/2,height-50,w,11),new Color(.13f,.06f,.06f));

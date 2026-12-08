@@ -29,7 +29,7 @@ public partial class LastStandGame
     [SerializeField, Min(.1f)] float flowDurationSeconds = 10f;
     int flowParries;
     float flowUntil;
-    bool FlowActive => elapsed < flowUntil;
+    bool FlowActive => HasFlow && elapsed < flowUntil;
 
     void GetSniperTiming(out float aimTime, out float aimInterval, out float spawnInterval)
     {
@@ -70,11 +70,14 @@ public partial class LastStandGame
         public Transform root, arm, visor;
         public int hp, maxHp;
         public bool boss, winding;
+        public bool sweeping;
+        public int attackNumber;
         public float impact, windup, next, exposed, sweptUntil;
     }
 
-    void SpawnSniper(int slot = -1)
+    bool SpawnSniper(int slot = -1)
     {
+        if (windows.Count == 0) return false;
         if (slot < 0)
         {
             slot = Random.Range(0,windows.Count);
@@ -84,9 +87,11 @@ public partial class LastStandGame
                 slot = (slot+1)%windows.Count;
             }
         }
+        if (snipers.Exists(other => other.root.position == windows[slot].transform.position)) return false;
         var view = Instantiate(sniperModel, windows[slot].transform.position, Quaternion.identity, combat);
         var s = new Sniper { root = view.transform, tracer = view.tracer, circle = view.circle, ready = elapsed + .45f };
         snipers.Add(s);
+        return true;
     }
 
     void BeginSniperAim(Sniper sniper, float duration)
@@ -108,7 +113,8 @@ public partial class LastStandGame
             roundTwoSingle = roundTwoSinglesRemaining > 0;
             if (roundTwoSingle)
             {
-                SpawnSniper();
+                int count = SelectedKit == Kit.ParryGod ? 2 : 1;
+                for (int i = 0; i < count; i++) SpawnSniper();
                 roundTwoSinglesRemaining--;
                 roundTwoStaggered = false;
             }
@@ -118,7 +124,7 @@ public partial class LastStandGame
                 float floor = windows[Random.Range(0, windows.Count)].transform.position.y;
                 var row = windows.FindAll(w => Mathf.Abs(w.transform.position.y - floor) < .25f);
                 row.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
-                int count = Mathf.Min(3, row.Count);
+                int count = Mathf.Min(SelectedKit == Kit.ParryGod ? 5 : 3, row.Count);
                 int first = Random.Range(0, row.Count - count + 1);
                 bool reverse = roundTwoPatternNumber % 4 == 3;
                 for (int i = 0; i < count; i++)
@@ -178,34 +184,17 @@ public partial class LastStandGame
                 {
                     Destroy(s.root.gameObject);
                     snipers.RemoveAt(i);
+                    if (SelectedKit == Kit.ParryGod && round == 5 && fighters.Count > 0)
+                        nextSniper = Mathf.Max(nextSniper, elapsed + parryGodRespawnDelay);
                 }
-                else if (Vector3.Distance(transform.position,s.to) < 1.15f && elapsed <= guardUntil &&
-                    Vector3.Dot(transform.forward,(s.root.position-transform.position).normalized) > .15f)
-                {
-                    Launch(s,ShotState.Returning,transform.position+transform.forward*.4f,s.root.position,.20f);
-                    s.tracer.GetComponent<Renderer>().sharedMaterial = neon;
-                    deflections++;
-                    PlayFx(parryClash);
-                    Signal("RETURNED",.65f);
-                    if (round == 5 && fighters.Count > 0 && !FlowActive)
-                    {
-                        flowParries++;
-                        if (flowParries >= sniperParriesForFlow) EnterFlow();
-                    }
-                }
-                else
-                {
-                    if (Vector3.Distance(transform.position,s.to)<1.15f) Hurt();
-                    s.tracer.gameObject.SetActive(false);
-                    s.state = ShotState.Waiting;
-                    s.ready = elapsed+1.25f;
-                }
+                else ResolveIncomingShot(s);
             }
         }
     }
 
     void EnterFlow()
     {
+        if (!HasFlow || round != 5) return;
         flowParries = 0;
         flowUntil = elapsed + flowDurationSeconds;
         foreach (var sniper in snipers)
@@ -254,7 +243,7 @@ public partial class LastStandGame
             float lift = f.winding ? Mathf.Clamp01(1 - (f.impact-elapsed)/f.windup) : 0;
             float sweep = Mathf.Clamp01((f.sweptUntil-elapsed)/.25f);
             f.arm.localRotation = Quaternion.Euler(open ? 68 : 18-78*lift+55*sweep,0,
-                open ? -66 : -24+78*lift-52*sweep);
+                open ? -66 : (f.sweeping ? -70 : -24)+78*lift-52*sweep);
             if (open) continue;
             float reach = f.boss ? 2.75f : 1.95f;
             if (!f.winding && distance>reach)
@@ -263,14 +252,17 @@ public partial class LastStandGame
             {
                 f.winding = true;
                 f.windup = f.boss && f.hp<=7 ? .53f : .85f;
+                f.sweeping = f.attackNumber++ % 2 == 1;
                 f.impact = elapsed + f.windup;
                 nextSwing = f.impact+.56f;
+                if (f.sweeping) Signal("LOW SWEEP", f.windup);
             }
             if (!f.winding || elapsed<f.impact) continue;
             f.winding = false;
             f.sweptUntil = elapsed+.25f;
             f.next = elapsed + 1.15f;
             if (distance>reach+.65f) continue;
+            if (f.sweeping && jumpOffset > .6f) continue;
             if (elapsed<=guardUntil && Vector3.Dot(transform.forward,-delta.normalized)>.12f)
             {
                 f.exposed = elapsed + 1.4f;
@@ -283,7 +275,18 @@ public partial class LastStandGame
 
     void Strike()
     {
+        if (SelectedKit == Kit.ParryGod) return;
         PlayFx(swordStrike);
+        if (SelectedKit == Kit.Brawler)
+        {
+            for (int i = fighters.Count - 1; i >= 0; i--)
+            {
+                if (!InSwordReach(fighters[i])) continue;
+                LandSwordHit(fighters[i]);
+                if (page != Page.Play) return;
+            }
+            return;
+        }
         Fighter target = null;
         float closest = float.MaxValue;
         foreach (var f in fighters)
@@ -294,9 +297,32 @@ public partial class LastStandGame
         }
         if (target == null) return;
         if (target.exposed <= elapsed) { PlayFx(parryClash); Signal("PARRY TO BREAK GUARD",.8f); return; }
-        target.exposed = 0;
-        target.next = elapsed+.55f;
+        LandSwordHit(target);
+    }
+
+    bool InSwordReach(Fighter fighter)
+    {
+        Vector3 delta = FighterCenter(fighter) - transform.position;
+        return delta.magnitude < 3.6f && Vector3.Dot(delta.normalized, transform.forward) > .57f;
+    }
+
+    Vector3 FighterCenter(Fighter fighter) => fighter.root.position + Vector3.up * (fighter.boss ? 1.8f : 1.3f);
+
+    void LandSwordHit(Fighter target)
+    {
         int damage = target.boss && FlowActive ? 2 : 1;
+        if (target.boss && SelectedKit == Kit.Brawler && SelectedUpgrade == Upgrade.EliteSlayer)
+            damage = eliteSlayerBossDamage;
+        DamageFighter(target, damage);
+        if (SelectedKit == Kit.Brawler && SelectedUpgrade == Upgrade.Lifesteal)
+            SetHealth(health + lifestealPerHit);
+    }
+
+    void DamageFighter(Fighter target, int damage)
+    {
+        if (!fighters.Contains(target)) return;
+        target.exposed = 0;
+        target.next = elapsed + .55f;
         target.hp = Mathf.Max(0, target.hp - damage);
         Signal(target.hp == 0 ? "ENEMY DOWN" : "DIRECT HIT",.65f);
         if (target.hp > 0) return;
