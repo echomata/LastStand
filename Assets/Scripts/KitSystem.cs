@@ -99,17 +99,14 @@ public partial class LastStandGame
                 nextFighter = elapsed + (brawler ? 2.5f : round == 3 ? 6f : 4f);
             }
         }
-        if (brawler && round <= 2)
-        {
-            finalSniper = age >= RoundDuration;
-            return;
-        }
-        if (round == 2)
+        if (brawler && round == 1) return;
+        if (round == 2 && !brawler)
         {
             TickRoundTwoPattern(age);
             return;
         }
-        int sniperCap = (round == 1 ? 2 : 3) + (parryGod ? 2 : 0);
+        int sniperCap = brawler && round <= 2 ? round :
+            (round == 1 ? 2 : 3) + (parryGod ? 2 : 0);
         if (!finalSniper && !FlowActive && elapsed >= nextSniper &&
             snipers.Count < Mathf.Min(sniperCap, windows.Count) && SpawnSniper())
         {

@@ -150,7 +150,7 @@ public partial class LastStandGame
         foreach (var s in snipers)
             if (s.state == ShotState.Waiting && s.ready <= elapsed && (candidate == null || s.ready < candidate.ready))
                 candidate = s;
-        if (round != 2 && candidate != null && !FlowActive && elapsed >= nextAim)
+        if ((round != 2 || SelectedKit == Kit.Brawler) && candidate != null && !FlowActive && elapsed >= nextAim)
         {
             GetSniperTiming(out float aimTime, out float aimInterval, out _);
             BeginSniperAim(candidate, aimTime);
@@ -236,7 +236,9 @@ public partial class LastStandGame
             target.y = 0;
             Vector3 delta = target-f.root.position;
             float distance = delta.magnitude;
-            if (distance>.01f) f.root.rotation = Quaternion.LookRotation(delta);
+            Vector3 approach = arenaBounds ? arenaBounds.EnemyApproachPoint(f.root.position, target) : target;
+            Vector3 movement = approach - f.root.position;
+            if (movement.sqrMagnitude > .0001f) f.root.rotation = Quaternion.LookRotation(movement);
             bool open = f.exposed>elapsed;
             Material cue = open ? neon : f.winding ? amber : red;
             f.visor.GetComponent<Renderer>().sharedMaterial = cue;
@@ -247,7 +249,7 @@ public partial class LastStandGame
             if (open) continue;
             float reach = f.boss ? 2.75f : 1.95f;
             if (!f.winding && distance>reach)
-                f.root.position = Vector3.MoveTowards(f.root.position,target,Time.deltaTime*(f.boss?2.5f:2.95f));
+                f.root.position = Vector3.MoveTowards(f.root.position,approach,Time.deltaTime*(f.boss?2.5f:2.95f));
             else if (!f.winding && elapsed >= f.next && elapsed >= nextSwing)
             {
                 f.winding = true;

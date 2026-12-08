@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7146084843285266691}
   - component: {fileID: 4415214467685518109}
   m_Layer: 0
-  m_Name: The Warden
+  m_Name: Boss
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65,7 +65,7 @@ GameObject:
   - component: {fileID: 5162001843350619712}
   - component: {fileID: 8639065391664438105}
   m_Layer: 0
-  m_Name: Coat
+  m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155,7 +155,7 @@ GameObject:
   - component: {fileID: 4481452237073565489}
   - component: {fileID: 1294426792732957121}
   m_Layer: 0
-  m_Name: Mask
+  m_Name: Cube (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -243,7 +243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5643422060281214661}
   m_Layer: 0
-  m_Name: Sword arm
+  m_Name: Arm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -279,7 +279,7 @@ GameObject:
   - component: {fileID: 4701423213053958832}
   - component: {fileID: 5575608777133317982}
   m_Layer: 0
-  m_Name: Guard
+  m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -369,7 +369,7 @@ GameObject:
   - component: {fileID: 9077027038214283682}
   - component: {fileID: 141799410028168730}
   m_Layer: 0
-  m_Name: Grip
+  m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -459,7 +459,7 @@ GameObject:
   - component: {fileID: 7008371184176556061}
   - component: {fileID: 4861513801586644183}
   m_Layer: 0
-  m_Name: Left boot
+  m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -549,7 +549,7 @@ GameObject:
   - component: {fileID: 2329108835223334162}
   - component: {fileID: 975544102111218234}
   m_Layer: 0
-  m_Name: Edge
+  m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -639,7 +639,7 @@ GameObject:
   - component: {fileID: 8151703440248055042}
   - component: {fileID: 5926173362346053793}
   m_Layer: 0
-  m_Name: Visor
+  m_Name: Cube (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -729,7 +729,7 @@ GameObject:
   - component: {fileID: 8452976248456067069}
   - component: {fileID: 4149734701610316405}
   m_Layer: 0
-  m_Name: Shoulders
+  m_Name: Cube (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -819,7 +819,7 @@ GameObject:
   - component: {fileID: 8162581247879495542}
   - component: {fileID: 1141787256579217468}
   m_Layer: 0
-  m_Name: Right boot
+  m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

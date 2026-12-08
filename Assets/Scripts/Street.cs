@@ -6,7 +6,10 @@ public partial class LastStandGame
     [Header("Arena")]
     [SerializeField] Transform street;
     [SerializeField] BoxCollider movementBounds;
+    [SerializeField] ArenaBounds arenaBounds;
     [SerializeField] Transform meleeSpawns, combat, blade;
+    [Tooltip("Only these buildings provide sniper spawns. Copies elsewhere in the city are excluded.")]
+    [SerializeField] Transform[] sniperBuildings;
     [Header("Enemy prefabs")]
     [SerializeField] SniperModel sniperModel;
     [SerializeField] DuelistModel duelistModel, bossModel;
@@ -18,14 +21,30 @@ public partial class LastStandGame
 
     void ReadArena()
     {
-        street.GetComponentsInChildren(false, windows);
         startPosition = transform.position;
         startRotation = transform.rotation;
         bladeRestRotation = blade.localRotation;
+        windows.Clear();
+        if (sniperBuildings != null && sniperBuildings.Length > 0)
+        {
+            foreach (var building in sniperBuildings)
+            {
+                if (!building) continue;
+                foreach (var perch in building.GetComponentsInChildren<SniperPerch>())
+                    if (!windows.Contains(perch)) windows.Add(perch);
+            }
+        }
+        else
+        {
+            street.GetComponentsInChildren(false, windows);
+            Vector3 forward = Vector3.ProjectOnPlane(startRotation * Vector3.forward, Vector3.up).normalized;
+            windows.RemoveAll(perch => Vector3.Dot(perch.transform.position - startPosition, forward) <= 0);
+        }
     }
 
     Vector3 LimitMovement(Vector3 position)
     {
+        if (arenaBounds) return arenaBounds.ClampPosition(position);
         Transform boundsTransform = movementBounds.transform;
         Vector3 local = boundsTransform.InverseTransformPoint(position) - movementBounds.center;
         Vector3 half = movementBounds.size * .5f;

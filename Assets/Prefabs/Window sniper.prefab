@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5989766627025385771}
   - component: {fileID: 5467031015828429704}
   m_Layer: 0
-  m_Name: Window sniper
+  m_Name: Sniper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -217,7 +217,7 @@ GameObject:
   - component: {fileID: 4165721090725055683}
   - component: {fileID: 2012172706852842802}
   m_Layer: 0
-  m_Name: Round
+  m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -307,7 +307,7 @@ GameObject:
   - component: {fileID: 242015704822845006}
   - component: {fileID: 5415568881409454043}
   m_Layer: 0
-  m_Name: Scope glint
+  m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
