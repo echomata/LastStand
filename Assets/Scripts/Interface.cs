@@ -78,48 +78,19 @@ public partial class LastStandGame
 
     void Menu()
     {
-        if (HasPngMenu) return;
-        if (page == Page.KitSelection || page == Page.UpgradeSelection)
+        if (HasPngMenu || (page != Page.Settings && page != Page.Exit)) return;
+        float x = width / 2 - 155, y = height / 2 - 200;
+        Panel(new Rect(x-28,y-18,366,448),new Color(.022f,.04f,.054f,.97f));
+        Label(new Rect(x,y,320,64),page == Page.Settings ? "Settings" : "Exit game?",36,paper,true);
+        if (page == Page.Settings)
         {
-            SelectionMenu();
+            SettingsPanel(x,y+80);
             return;
         }
-        Texture2D art = page switch { Page.Main=>mainMenu, Page.Pause=>pauseMenu, Page.Exit=>exitConfirmation,
-            Page.Victory=>victory, Page.Defeat=>defeat, _=>null };
-        if (art) GUI.DrawTexture(new Rect(0,0,width,height),art,ScaleMode.ScaleToFit);
-        float x = 54, y = height/2-200;
-        Panel(new Rect(28,y-18,367,448),new Color(.022f,.04f,.054f,.94f));
-        Label(new Rect(x,y,320,26),"MERCER STREET   /   NIGHT SHIFT",14,signal,true);
-        string title = page switch { Page.Main=>"LAST STAND", Page.Pause=>"Paused", Page.Settings=>"Settings",
-            Page.Exit=>"Leave the street?", Page.Victory=>"Street secured", _=>"You fell" };
-        Label(new Rect(x,y+24,332,64),title,page==Page.Main?48:36,paper,true);
-        float top = y+104;
-        if (page == Page.Settings) { SettingsPanel(x,top); return; }
-        if (page == Page.Main || page == Page.Pause)
-        {
-            Label(new Rect(x,top,324,72),page == Page.Main ?
-                "WASD   Move       Mouse   Look\nChoose your kit before round one.\nEach kit has its own combat rules." : KitControls,16,paper);
-            top += 94;
-            if (Button(x,top,page==Page.Main?"Enter the street":"Resume"))
-            { if (page==Page.Main) Begin(); else Show(Page.Play); }
-            if (Button(x,top+47,"Settings")) OpenSettings();
-            if (Button(x,top+94,"Exit game")) OpenExit();
-        }
-        else if (page == Page.Exit)
-        {
-            Label(new Rect(x,top,320,60),"Quit Last Stand and close the game?",17,paper);
-            if (Button(x,top+65,"Keep playing")) Show(exitReturn);
-            if (Button(x,top+112,"Settings")) OpenSettings();
-            if (Button(x,top+159,"Confirm exit"))
-                ConfirmExit();
-        }
-        else
-        {
-            Label(new Rect(x,top,320,65),$"Round {round} of 5    /    {Clock(elapsed)}\n{deflections} shots returned",18,paper);
-            if (Button(x,top+78,"Play again")) Begin();
-            if (Button(x,top+125,"Main menu")) ReturnToMainMenu();
-            if (Button(x,top+172,"Exit game")) OpenExit();
-        }
+        Label(new Rect(x,y+86,310,60),"Quit Last Stand and close the game?",17,paper);
+        if (Button(x,y+164,"Keep playing")) CancelExit();
+        if (Button(x,y+211,"Settings")) OpenSettings();
+        if (Button(x,y+258,"Confirm exit")) ConfirmExit();
     }
 
     float Slider(float x,float y,string label,float value,float min,float max,string display)

@@ -22,7 +22,11 @@ public partial class LastStandGame
         if (!parryClash) parryClash = Synthesize(2,.48f);
         if (!rain) rain = Synthesize(3,3);
         fxSource = Channel("Combat audio");
-        rainSource = Channel("Rain ambience",rain,.17f);
+        rainSource = Channel("Rain ambience", volume: .17f);
+        rainSource.clip = rain;
+        rainSource.loop = true;
+        rainSource.mute = true;
+        rainSource.Play();
         if (music) Channel("Score",music,.5f);
     }
 

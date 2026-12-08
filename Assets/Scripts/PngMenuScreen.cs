@@ -94,7 +94,7 @@ public abstract class PngMenuScreen : MonoBehaviour
 
     protected abstract void ConfigureButtons();
 
-    protected void Button(string label, Rect region, UnityAction onClick)
+    protected Button Button(string label, Rect region, UnityAction onClick)
     {
         if (!buttons.TryGetValue(label, out var button))
         {
@@ -112,5 +112,25 @@ public abstract class PngMenuScreen : MonoBehaviour
         rect.anchorMin = new Vector2(region.xMin, 1f - region.yMax);
         rect.anchorMax = new Vector2(region.xMax, 1f - region.yMin);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return button;
+    }
+
+    protected void LabeledButton(string label, Rect region, UnityAction onClick)
+    {
+        var button = Button(label, region, onClick);
+        if (button.transform.childCount > 0) return;
+        var go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(button.transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        var text = go.GetComponent<Text>();
+        text.text = label;
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 30;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
     }
 }

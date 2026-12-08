@@ -113,6 +113,8 @@ public partial class LastStandGame : MonoBehaviour
         blade.gameObject.SetActive(play);
         if (!play && fxSource) fxSource.Stop();
         if (!play) blockingBullets = false;
+        if (rainSource && page != Page.Settings && page != Page.Exit)
+            rainSource.mute = page == Page.Main || page == Page.KitSelection;
         UpdateMenuScreens();
         healthHud.SetVisible(play);
     }

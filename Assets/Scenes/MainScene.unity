@@ -6464,26 +6464,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15ca7db2e0604911b5a4dbcf28348378, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
+  artwork: {fileID: 2800000, guid: 44f81e801926e504183941fd1d7389b3, type: 3}
   playRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.39
-    width: 0.24
-    height: 0.085
+    x: 0.01458333
+    y: 0.45555556
+    width: 0.13281250
+    height: 0.10185185
   settingsRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.49
-    width: 0.24
-    height: 0.085
+    x: 0.01458333
+    y: 0.56944444
+    width: 0.24218750
+    height: 0.09722222
   quitRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.59
-    width: 0.24
-    height: 0.085
+    x: 0.01458333
+    y: 0.68055556
+    width: 0.13020833
+    height: 0.10648148
 --- !u!114 &330585550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6496,26 +6496,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8c0a528984d43348e193e5f3eff41d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
+  artwork: {fileID: 2800000, guid: ff3e7098b5595b54b906619e042a35c5, type: 3}
   resumeRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.39
-    width: 0.24
-    height: 0.085
-  settingsRegion:
+    x: 0.39322917
+    y: 0.32592593
+    width: 0.21354167
+    height: 0.10370370
+  mainMenuRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.49
-    width: 0.24
-    height: 0.085
+    x: 0.35156250
+    y: 0.43981481
+    width: 0.29687500
+    height: 0.10185185
   quitRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.59
-    width: 0.24
-    height: 0.085
+    x: 0.43229167
+    y: 0.55092593
+    width: 0.13541667
+    height: 0.11111111
+  settingsRegion:
+    serializedVersion: 2
+    x: 0.84010417
+    y: 0.90000000
+    width: 0.13020833
+    height: 0.07037037
 --- !u!114 &330585551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6528,26 +6534,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17e31782f8e249258c78bfd93de61ba2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
+  artwork: {fileID: 2800000, guid: 039842182b6544a479db8e83a132d59e, type: 3}
   playAgainRegion:
     serializedVersion: 2
-    x: 0.33
-    y: 0.64
-    width: 0.34
-    height: 0.1
+    x: 0.35156250
+    y: 0.49259259
+    width: 0.29687500
+    height: 0.10370370
   mainMenuRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.76
-    width: 0.24
-    height: 0.08
+    x: 0.35156250
+    y: 0.60185185
+    width: 0.29687500
+    height: 0.10370370
   quitRegion:
     serializedVersion: 2
-    x: 0.44
-    y: 0.86
-    width: 0.12
-    height: 0.08
+    x: 0.43229167
+    y: 0.71759259
+    width: 0.13541667
+    height: 0.10648148
 --- !u!114 &330585552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6560,26 +6566,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 209200c853014503bd40cf47201d29eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
+  artwork: {fileID: 2800000, guid: cf005dcf4373e7f4a871366be2b90a61, type: 3}
   playAgainRegion:
     serializedVersion: 2
-    x: 0.33
-    y: 0.54
-    width: 0.34
-    height: 0.1
+    x: 0.35156250
+    y: 0.49259259
+    width: 0.29687500
+    height: 0.10370370
   mainMenuRegion:
     serializedVersion: 2
-    x: 0.38
-    y: 0.66
-    width: 0.24
-    height: 0.08
+    x: 0.35156250
+    y: 0.60185185
+    width: 0.29687500
+    height: 0.10370370
   quitRegion:
     serializedVersion: 2
-    x: 0.44
-    y: 0.76
-    width: 0.12
-    height: 0.08
+    x: 0.43229167
+    y: 0.71759259
+    width: 0.13541667
+    height: 0.10648148
 --- !u!114 &330585553
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6661,26 +6667,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eea77ff24bdf48b3bddf360a480d0c58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
+  artwork: {fileID: 2800000, guid: 47d836f2ffe98984cb95b21345fddcf2, type: 3}
   brawlerRegion:
     serializedVersion: 2
-    x: 0.06
-    y: 0.25
-    width: 0.27
-    height: 0.55
+    x: 0.07187500
+    y: 0.30648148
+    width: 0.24479167
+    height: 0.56203704
   balancedRegion:
     serializedVersion: 2
-    x: 0.365
-    y: 0.25
-    width: 0.27
-    height: 0.55
+    x: 0.37760417
+    y: 0.30648148
+    width: 0.24479167
+    height: 0.56203704
   parryGodRegion:
     serializedVersion: 2
-    x: 0.67
-    y: 0.25
-    width: 0.27
-    height: 0.55
+    x: 0.68281250
+    y: 0.30648148
+    width: 0.24479167
+    height: 0.56203704
 --- !u!114 &330585557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6693,23 +6699,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5bd0276bcb24caeb06e81ebd4b6d07c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
-  brawlerArtwork: {fileID: 0}
-  balancedArtwork: {fileID: 0}
-  parryGodArtwork: {fileID: 0}
+  artwork: {fileID: 0}
   firstUpgradeRegion:
     serializedVersion: 2
-    x: 0.13
-    y: 0.25
-    width: 0.33
-    height: 0.55
+    x: 0.22447917
+    y: 0.24537037
+    width: 0.24479167
+    height: 0.56203704
   secondUpgradeRegion:
     serializedVersion: 2
-    x: 0.54
-    y: 0.25
-    width: 0.33
-    height: 0.55
+    x: 0.53072917
+    y: 0.24537037
+    width: 0.24479167
+    height: 0.56203704
+  brawlerArtwork: {fileID: 2800000, guid: 8e671fd1e4ea538429423f464eb7d746, type: 3}
+  balancedArtwork: {fileID: 2800000, guid: 7ec2c706a4df1074e94eee2fa2d47e0f, type: 3}
+  parryGodArtwork: {fileID: 2800000, guid: 988dc8b255bc67245932c200d8877ac2, type: 3}
 --- !u!1 &338543826
 GameObject:
   m_ObjectHideFlags: 0

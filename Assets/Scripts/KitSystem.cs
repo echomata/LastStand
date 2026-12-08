@@ -20,17 +20,10 @@ public partial class LastStandGame
     [SerializeField] Key deflectionToggleKey = Key.R;
     float jumpOffset, jumpVelocity;
     bool blockingBullets;
+    string KitName => SelectedKit == Kit.ParryGod ? "Parry God" : SelectedKit.ToString();
 
     bool HasLeap => SelectedKit == Kit.Balanced && SelectedUpgrade == Upgrade.Leap;
     bool HasFlow => SelectedKit == Kit.Balanced && SelectedUpgrade == Upgrade.Flow;
-    string KitControls => SelectedKit switch
-    {
-        Kit.Brawler => "WASD   Move       Mouse   Look\nHold RMB   Block bullets\nLMB   Cleave",
-        Kit.ParryGod => $"WASD   Move       Mouse   Look\nRMB   Parry       {deflectionToggleKey}   Switch mode\nSword attacks disabled",
-        _ => HasLeap ? "WASD   Move       Mouse   Look\nRMB   Parry       LMB   Counter\nSpace   Jump" :
-            "WASD   Move       Mouse   Look\nRMB   Parry on impact\nLMB   Strike after a sword parry"
-    };
-
     public void SelectBrawler() => SelectKit(Kit.Brawler);
     public void SelectBalanced() => SelectKit(Kit.Balanced);
     public void SelectParryGod() => SelectKit(Kit.ParryGod);

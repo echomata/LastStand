@@ -64,7 +64,7 @@ public partial class LastStandGame
 
     public void ReturnToMainMenu()
     {
-        if (page != Page.Victory && page != Page.Defeat) return;
+        if (page != Page.Victory && page != Page.Defeat && page != Page.Pause) return;
         ClearEnemies();
         ResetPose();
         Show(Page.Main);
