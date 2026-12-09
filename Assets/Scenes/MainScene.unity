@@ -6408,6 +6408,7 @@ MonoBehaviour:
   fasterRoundTwoAimTime: 1.15
   aimReductionPerRound: 0.1
   bulletFlightTime: 0.18
+  brawlerSniperInterval: 5
   staggerRecoveryMargin: 0.06
   patternRestSeconds: 0.8
   sniperParriesForFlow: 5
@@ -6419,6 +6420,7 @@ MonoBehaviour:
   ricochetRadius: 6
   parryGodRespawnDelay: 1.5
   deflectionToggleKey: 32
+  leapHeight: 3
   mainMenu: {fileID: 0}
   pauseMenu: {fileID: 0}
   exitConfirmation: {fileID: 0}
@@ -6428,7 +6430,14 @@ MonoBehaviour:
   swordStrike: {fileID: 0}
   parryClash: {fileID: 0}
   rain: {fileID: 0}
-  music: {fileID: 0}
+  mainMenuMusic: {fileID: 8300000, guid: 11e33d13b31fd5249a7877f85abf134b, type: 3}
+  mainMenuMusicVolume: 0.2
+  gameplayMusic: {fileID: 8300000, guid: ef9c08a5d7d19534980ee3ab9f22f1f9, type: 3}
+  gameplayMusicVolume: 0.5
+  victoryMusic: {fileID: 8300000, guid: 7549056c5a355164cb86545aaa3515a7, type: 3}
+  victoryMusicVolume: 0.5
+  defeatMusic: {fileID: 8300000, guid: c5eacb0dec99f714dbde88e07f57605b, type: 3}
+  defeatMusicVolume: 0.5
   roundTwoDuration: 60
   roundThreeDuration: 60
   street: {fileID: 1380431968}
@@ -6464,24 +6473,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15ca7db2e0604911b5a4dbcf28348378, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 2800000, guid: 44f81e801926e504183941fd1d7389b3, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
   playRegion:
     serializedVersion: 2
     x: 0.01458333
     y: 0.45555556
-    width: 0.13281250
+    width: 0.1328125
     height: 0.10185185
   settingsRegion:
     serializedVersion: 2
     x: 0.01458333
-    y: 0.56944444
-    width: 0.24218750
+    y: 0.5694444
+    width: 0.2421875
     height: 0.09722222
   quitRegion:
     serializedVersion: 2
     x: 0.01458333
-    y: 0.68055556
+    y: 0.6805556
     width: 0.13020833
     height: 0.10648148
 --- !u!114 &330585550
@@ -6496,30 +6505,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8c0a528984d43348e193e5f3eff41d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 2800000, guid: ff3e7098b5595b54b906619e042a35c5, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
   resumeRegion:
     serializedVersion: 2
-    x: 0.39322917
-    y: 0.32592593
+    x: 0.39322916
+    y: 0.32592592
     width: 0.21354167
-    height: 0.10370370
+    height: 0.1037037
   mainMenuRegion:
     serializedVersion: 2
-    x: 0.35156250
-    y: 0.43981481
-    width: 0.29687500
+    x: 0.3515625
+    y: 0.4398148
+    width: 0.296875
     height: 0.10185185
   quitRegion:
     serializedVersion: 2
-    x: 0.43229167
-    y: 0.55092593
+    x: 0.43229166
+    y: 0.5509259
     width: 0.13541667
     height: 0.11111111
   settingsRegion:
     serializedVersion: 2
-    x: 0.84010417
-    y: 0.90000000
+    x: 0.84010416
+    y: 0.9
     width: 0.13020833
     height: 0.07037037
 --- !u!114 &330585551
@@ -6534,24 +6543,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17e31782f8e249258c78bfd93de61ba2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 2800000, guid: 039842182b6544a479db8e83a132d59e, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
   playAgainRegion:
     serializedVersion: 2
-    x: 0.35156250
-    y: 0.49259259
-    width: 0.29687500
-    height: 0.10370370
+    x: 0.3515625
+    y: 0.4925926
+    width: 0.296875
+    height: 0.1037037
   mainMenuRegion:
     serializedVersion: 2
-    x: 0.35156250
-    y: 0.60185185
-    width: 0.29687500
-    height: 0.10370370
+    x: 0.3515625
+    y: 0.6018518
+    width: 0.296875
+    height: 0.1037037
   quitRegion:
     serializedVersion: 2
-    x: 0.43229167
-    y: 0.71759259
+    x: 0.43229166
+    y: 0.7175926
     width: 0.13541667
     height: 0.10648148
 --- !u!114 &330585552
@@ -6566,24 +6575,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 209200c853014503bd40cf47201d29eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 2800000, guid: cf005dcf4373e7f4a871366be2b90a61, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
   playAgainRegion:
     serializedVersion: 2
-    x: 0.35156250
-    y: 0.49259259
-    width: 0.29687500
-    height: 0.10370370
+    x: 0.3515625
+    y: 0.4925926
+    width: 0.296875
+    height: 0.1037037
   mainMenuRegion:
     serializedVersion: 2
-    x: 0.35156250
-    y: 0.60185185
-    width: 0.29687500
-    height: 0.10370370
+    x: 0.3515625
+    y: 0.6018518
+    width: 0.296875
+    height: 0.1037037
   quitRegion:
     serializedVersion: 2
-    x: 0.43229167
-    y: 0.71759259
+    x: 0.43229166
+    y: 0.7175926
     width: 0.13541667
     height: 0.10648148
 --- !u!114 &330585553
@@ -6667,26 +6676,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eea77ff24bdf48b3bddf360a480d0c58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 2800000, guid: 47d836f2ffe98984cb95b21345fddcf2, type: 3}
+  referenceResolution: {x: 1920, y: 1080}
   brawlerRegion:
     serializedVersion: 2
-    x: 0.07187500
+    x: 0.071875
     y: 0.30648148
     width: 0.24479167
-    height: 0.56203704
+    height: 0.56203705
   balancedRegion:
     serializedVersion: 2
-    x: 0.37760417
+    x: 0.37760416
     y: 0.30648148
     width: 0.24479167
-    height: 0.56203704
+    height: 0.56203705
   parryGodRegion:
     serializedVersion: 2
-    x: 0.68281250
+    x: 0.6828125
     y: 0.30648148
     width: 0.24479167
-    height: 0.56203704
+    height: 0.56203705
 --- !u!114 &330585557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6699,23 +6708,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5bd0276bcb24caeb06e81ebd4b6d07c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  referenceResolution: {x: 1920, y: 1080}
   artwork: {fileID: 0}
+  referenceResolution: {x: 1920, y: 1080}
+  brawlerArtwork: {fileID: 2800000, guid: 8e671fd1e4ea538429423f464eb7d746, type: 3}
+  balancedArtwork: {fileID: 2800000, guid: 7ec2c706a4df1074e94eee2fa2d47e0f, type: 3}
+  parryGodArtwork: {fileID: 2800000, guid: 988dc8b255bc67245932c200d8877ac2, type: 3}
   firstUpgradeRegion:
     serializedVersion: 2
     x: 0.22447917
     y: 0.24537037
     width: 0.24479167
-    height: 0.56203704
+    height: 0.56203705
   secondUpgradeRegion:
     serializedVersion: 2
-    x: 0.53072917
+    x: 0.5307292
     y: 0.24537037
     width: 0.24479167
-    height: 0.56203704
-  brawlerArtwork: {fileID: 2800000, guid: 8e671fd1e4ea538429423f464eb7d746, type: 3}
-  balancedArtwork: {fileID: 2800000, guid: 7ec2c706a4df1074e94eee2fa2d47e0f, type: 3}
-  parryGodArtwork: {fileID: 2800000, guid: 988dc8b255bc67245932c200d8877ac2, type: 3}
+    height: 0.56203705
 --- !u!1 &338543826
 GameObject:
   m_ObjectHideFlags: 0

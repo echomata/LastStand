@@ -13,6 +13,7 @@ public partial class LastStandGame
     {
         master = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Master",.8f));
         effects = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Effects",.85f));
+        musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Music",1f));
         sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("LS.Look",1),.2f,3);
         quality = Mathf.Clamp(PlayerPrefs.GetInt("LS.Quality",QualitySettings.GetQualityLevel()),0,QualitySettings.names.Length-1);
         full = PlayerPrefs.GetInt("LS.Full",Screen.fullScreen?1:0) != 0;
@@ -25,6 +26,7 @@ public partial class LastStandGame
     {
         PlayerPrefs.SetFloat("LS.Master",master);
         PlayerPrefs.SetFloat("LS.Effects",effects);
+        PlayerPrefs.SetFloat("LS.Music",musicVolume);
         PlayerPrefs.SetFloat("LS.Look",sensitivity);
         PlayerPrefs.SetInt("LS.Quality",quality);
         PlayerPrefs.SetInt("LS.Full",full?1:0);
@@ -104,22 +106,23 @@ public partial class LastStandGame
     {
         float m = Slider(x,y,"Master volume",master,0,1,$"{master:P0}");
         float s = Slider(x,y+50,"Sound effects",effects,0,1,$"{effects:P0}");
-        float look = Slider(x,y+100,"Mouse sensitivity",sensitivity,.2f,3,$"{sensitivity:F2}x");
-        if (m!=master || s!=effects || look!=sensitivity)
+        float bgm = Slider(x,y+100,"Music volume",musicVolume,0,1,$"{musicVolume:P0}");
+        float look = Slider(x,y+150,"Mouse sensitivity",sensitivity,.2f,3,$"{sensitivity:F2}x");
+        if (m!=master || s!=effects || bgm!=musicVolume || look!=sensitivity)
         {
-            master=m; effects=s; sensitivity=look;
+            master=m; effects=s; musicVolume=bgm; sensitivity=look;
             ApplyVolume(); SaveSettings();
         }
-        if (Button(x,y+155,"Quality   /   "+QualitySettings.names[quality]))
+        if (Button(x,y+205,"Quality   /   "+QualitySettings.names[quality]))
         {
             quality = (quality+1)%QualitySettings.names.Length;
             QualitySettings.SetQualityLevel(quality); SaveSettings();
         }
-        if (Button(x,y+202,"Fullscreen   /   "+(full?"On":"Off")))
+        if (Button(x,y+252,"Fullscreen   /   "+(full?"On":"Off")))
         {
             full = !full; Screen.fullScreen = full; SaveSettings();
         }
-        if (Button(x,y+249,"Back")) Show(settingsReturn);
+        if (Button(x,y+299,"Back")) Show(settingsReturn);
     }
 
     static string Clock(float seconds) => $"{(int)seconds/60:00}:{(int)seconds%60:00}";

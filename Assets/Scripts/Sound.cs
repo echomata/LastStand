@@ -3,7 +3,8 @@ using UnityEngine;
 
 public partial class LastStandGame
 {
-    AudioSource fxSource, rainSource;
+    AudioSource fxSource, rainSource, musicSource;
+    Page musicPage;
     readonly List<AudioClip> synthesized = new();
 
     AudioSource Channel(string label, AudioClip clip = null, float volume = 1f)
@@ -27,7 +28,41 @@ public partial class LastStandGame
         rainSource.loop = true;
         rainSource.mute = true;
         rainSource.Play();
-        if (music) Channel("Score",music,.5f);
+        musicSource = Channel("Music");
+        musicSource.loop = true;
+    }
+
+    void UpdateMusic()
+    {
+        if (!musicSource) return;
+        if (page != Page.Settings && page != Page.Exit) musicPage = page;
+        AudioClip clip;
+        float volume;
+        switch (musicPage)
+        {
+            case Page.Main:
+            case Page.KitSelection:
+                clip = mainMenuMusic;
+                volume = mainMenuMusicVolume;
+                break;
+            case Page.Victory:
+                clip = victoryMusic;
+                volume = victoryMusicVolume;
+                break;
+            case Page.Defeat:
+                clip = defeatMusic;
+                volume = defeatMusicVolume;
+                break;
+            default:
+                clip = gameplayMusic;
+                volume = gameplayMusicVolume;
+                break;
+        }
+        musicSource.volume = Mathf.Clamp01(musicVolume) * Mathf.Clamp01(volume);
+        if (musicSource.clip == clip) return;
+        musicSource.Stop();
+        musicSource.clip = clip;
+        if (clip) musicSource.Play();
     }
 
     AudioClip Synthesize(int kind,float duration)
@@ -61,6 +96,7 @@ public partial class LastStandGame
         AudioListener.volume = master;
         fxSource.volume = effects;
         rainSource.volume = effects*.17f;
+        UpdateMusic();
     }
 
     void ReleaseAudio()

@@ -1,13 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public partial class LastStandGame : MonoBehaviour
 {
     [Header("Screen backgrounds (optional PNG textures)")]
     public Texture2D mainMenu, pauseMenu, exitConfirmation, victory, defeat;
     [Header("Sound overrides (optional AudioClips)")]
-    public AudioClip sniperShot, swordStrike, parryClash, rain, music;
+    public AudioClip sniperShot, swordStrike, parryClash, rain;
+    [Header("Main menu music (also plays during class selection)")]
+    public AudioClip mainMenuMusic;
+    [Range(0f, 1f)] public float mainMenuMusicVolume = .5f;
+    [Header("Gameplay music (also plays during pause and upgrades)")]
+    [FormerlySerializedAs("music")] public AudioClip gameplayMusic;
+    [Range(0f, 1f)] public float gameplayMusicVolume = .5f;
+    [Header("Victory music")]
+    public AudioClip victoryMusic;
+    [Range(0f, 1f)] public float victoryMusicVolume = .5f;
+    [Header("Defeat music")]
+    public AudioClip defeatMusic;
+    [Range(0f, 1f)] public float defeatMusicVolume = .5f;
 
     [Header("Round lengths (seconds)")]
     [SerializeField, Min(1f)] float roundTwoDuration = 60f;
@@ -28,7 +41,7 @@ public partial class LastStandGame : MonoBehaviour
     int round, health, deflections, sequence;
     string notice;
     bool finalSniper, bossSpawned;
-    float master, effects, sensitivity;
+    float master, effects, musicVolume, sensitivity;
     float RoundDuration => round switch
     {
         2 => roundTwoDuration,
@@ -119,6 +132,7 @@ public partial class LastStandGame : MonoBehaviour
         if (!play) blockingBullets = false;
         if (rainSource && page != Page.Settings && page != Page.Exit)
             rainSource.mute = page == Page.Main || page == Page.KitSelection;
+        UpdateMusic();
         UpdateMenuScreens();
         healthHud.SetVisible(play);
     }
@@ -136,6 +150,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void Update()
     {
+        UpdateMusic();
         var keys = Keyboard.current;
         var mouse = Mouse.current;
         if (keys != null && keys.f8Key.wasPressedThisFrame)
@@ -158,6 +173,12 @@ public partial class LastStandGame : MonoBehaviour
             return;
         }
         if (page != Page.Play) return;
+        if (keys != null && keys.f9Key.wasPressedThisFrame)
+        {
+            SetHealth(0);
+            Show(Page.Defeat);
+            return;
+        }
         if (keys != null && deflectionToggleKey != Key.None && keys[deflectionToggleKey].wasPressedThisFrame)
             ToggleDeflectionMode();
         if (keys != null && keys.f5Key.wasPressedThisFrame)
