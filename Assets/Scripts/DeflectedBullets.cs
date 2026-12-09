@@ -41,7 +41,7 @@ public partial class LastStandGame
             ResetSniperShot(sniper);
             return;
         }
-        PlayFx(parryClash);
+        PlayParrySound();
         if (brawler)
         {
             ResetSniperShot(sniper);
@@ -61,7 +61,11 @@ public partial class LastStandGame
                 sniper.root.position, DeflectedFlightTime);
             sniper.tracer.GetComponent<Renderer>().sharedMaterial = neon;
         }
-        else ResetSniperShot(sniper);
+        else
+        {
+            ResetSniperShot(sniper);
+            nextSniper = Mathf.Max(nextSniper, elapsed + sniperReinforcementDelay);
+        }
         Signal(aimed ? "DEFLECTED" : "RETURNED", .65f);
         if (HasFlow && round == 5 && fighters.Count > 0 && !FlowActive)
         {

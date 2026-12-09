@@ -3,7 +3,11 @@ using UnityEngine;
 
 public partial class LastStandGame
 {
-    AudioSource fxSource, rainSource, musicSource;
+    AudioSource fxSource, shotSource, parrySource, rainSource, musicSource;
+    double lastShotSoundTime = double.NegativeInfinity;
+    double lastSwordSoundTime = double.NegativeInfinity;
+    double lastParrySoundTime = double.NegativeInfinity;
+    const double ParrySoundGap = .08;
     Page musicPage;
     readonly List<AudioClip> synthesized = new();
 
@@ -18,12 +22,25 @@ public partial class LastStandGame
 
     void BuildAudio()
     {
+        var audioConfig = AudioSettings.GetConfiguration();
+        if (audioConfig.dspBufferSize > 256)
+        {
+            audioConfig.dspBufferSize = 256;
+            AudioSettings.Reset(audioConfig);
+        }
         if (!sniperShot) sniperShot = Synthesize(0,.27f);
         if (!swordStrike) swordStrike = Synthesize(1,.23f);
         if (!parryClash) parryClash = Synthesize(2,.48f);
         if (!rain) rain = Synthesize(3,3);
-        fxSource = Channel("Combat audio");
-        rainSource = Channel("Rain ambience", volume: .17f);
+        fxSource = Channel("Sword audio");
+        shotSource = Channel("Sniper audio");
+        parrySource = Channel("Parry audio");
+        foreach (var clip in new[] { sniperShot, swordStrike, parryClash })
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        shotSource.clip = sniperShot;
+        fxSource.clip = swordStrike;
+        parrySource.clip = parryClash;
+        rainSource = Channel("Rain ambience", volume: rainVolume);
         rainSource.clip = rain;
         rainSource.loop = true;
         rainSource.mute = true;
@@ -89,13 +106,27 @@ public partial class LastStandGame
         return clip;
     }
 
-    void PlayFx(AudioClip clip) { if (clip) fxSource.PlayOneShot(clip); }
+    void PlayCombatSound(AudioSource source, AudioClip clip, ref double lastSoundTime)
+    {
+        if (!clip || !source) return;
+        double now = AudioSettings.dspTime;
+        if (now >= lastSoundTime && now - lastSoundTime < ParrySoundGap) return;
+        lastSoundTime = now;
+        if (source.clip != clip) source.clip = clip;
+        source.Play();
+    }
+
+    void PlayShotSound() => PlayCombatSound(shotSource, sniperShot, ref lastShotSoundTime);
+    void PlaySwordSound() => PlayCombatSound(fxSource, swordStrike, ref lastSwordSoundTime);
+    void PlayParrySound() => PlayCombatSound(parrySource, parryClash, ref lastParrySoundTime);
 
     void ApplyVolume()
     {
         AudioListener.volume = master;
-        fxSource.volume = effects;
-        rainSource.volume = effects*.17f;
+        fxSource.volume = effects * Mathf.Clamp01(swordStrikeVolume);
+        shotSource.volume = effects * Mathf.Clamp01(sniperShotVolume);
+        parrySource.volume = effects * Mathf.Clamp01(parryVolume);
+        rainSource.volume = effects * Mathf.Clamp01(rainVolume);
         UpdateMusic();
     }
 

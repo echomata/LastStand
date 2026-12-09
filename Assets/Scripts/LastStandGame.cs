@@ -5,16 +5,30 @@ using UnityEngine.Serialization;
 
 public partial class LastStandGame : MonoBehaviour
 {
-    [Header("Screen backgrounds (optional PNG textures)")]
-    public Texture2D mainMenu, pauseMenu, exitConfirmation, victory, defeat;
-    [Header("Sound overrides (optional AudioClips)")]
-    public AudioClip sniperShot, swordStrike, parryClash, rain;
-    [Header("Main menu music (also plays during class selection)")]
-    public AudioClip mainMenuMusic;
-    [Range(0f, 1f)] public float mainMenuMusicVolume = .5f;
-    [Header("Gameplay music (also plays during pause and upgrades)")]
-    [FormerlySerializedAs("music")] public AudioClip gameplayMusic;
-    [Range(0f, 1f)] public float gameplayMusicVolume = .5f;
+    [Header("Screens")]
+    public Texture2D mainMenu;
+    public Texture2D pauseMenu;
+    public Texture2D exitConfirmation;
+    public Texture2D victory;
+    public Texture2D defeat;
+    [Header("Sniper Sound")]
+    [InspectorName("Sniper Shot Sound")] public AudioClip sniperShot;
+    [Range(0f, 1f)] public float sniperShotVolume = 1f;
+    [Header("Sword Sound")]
+    [InspectorName("Sword Swing Sound")] public AudioClip swordStrike;
+    [Range(0f, 1f), InspectorName("Sword Swing Volume")] public float swordStrikeVolume = 1f;
+    [Header("Parry Sound")]
+    [InspectorName("Parry Sound")] public AudioClip parryClash;
+    [Range(0f, 1f)] public float parryVolume = 1f;
+    [Header("Rain Sound")]
+    public AudioClip rain;
+    [Range(0f, 1f)] public float rainVolume = .17f;
+    [Header("Menu Music")]
+    [InspectorName("Menu Music")] public AudioClip mainMenuMusic;
+    [Range(0f, 1f), InspectorName("Menu Music Volume")] public float mainMenuMusicVolume = .5f;
+    [Header("Game Music")]
+    [FormerlySerializedAs("music"), InspectorName("Game Music")] public AudioClip gameplayMusic;
+    [Range(0f, 1f), InspectorName("Game Music Volume")] public float gameplayMusicVolume = .5f;
     [Header("Victory music")]
     public AudioClip victoryMusic;
     [Range(0f, 1f)] public float victoryMusicVolume = .5f;
@@ -22,7 +36,7 @@ public partial class LastStandGame : MonoBehaviour
     public AudioClip defeatMusic;
     [Range(0f, 1f)] public float defeatMusicVolume = .5f;
 
-    [Header("Round lengths (seconds)")]
+    [Header("Round lengths")]
     [SerializeField, Min(1f)] float roundTwoDuration = 60f;
     [SerializeField, Min(1f)] float roundThreeDuration = 60f;
 
@@ -64,6 +78,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void ResetPose()
     {
+        if (arenaBounds) arenaBounds.SetBossArenaOpen(false);
         yaw = Mathf.DeltaAngle(0, startRotation.eulerAngles.y);
         pitch = Mathf.DeltaAngle(0, startRotation.eulerAngles.x);
         transform.SetPositionAndRotation(startPosition, startRotation);
@@ -103,6 +118,7 @@ public partial class LastStandGame : MonoBehaviour
     void NextRound()
     {
         round++;
+        if (arenaBounds) arenaBounds.SetBossArenaOpen(round == 5);
         flowParries = 0;
         flowUntil = 0;
         sniperPatternNumber = 0;
@@ -129,9 +145,17 @@ public partial class LastStandGame : MonoBehaviour
         Cursor.visible = !cameraControl;
         blade.gameObject.SetActive(play);
         if (!play && fxSource) fxSource.Stop();
+        if (!play && shotSource) shotSource.Stop();
+        if (!play && parrySource) parrySource.Stop();
         if (!play) blockingBullets = false;
         if (rainSource && page != Page.Settings && page != Page.Exit)
-            rainSource.mute = page == Page.Main || page == Page.KitSelection;
+        {
+            bool silent = page == Page.Main || page == Page.KitSelection ||
+                page == Page.Victory || page == Page.Defeat;
+            rainSource.mute = silent;
+            if (silent) rainSource.Stop();
+            else if (!rainSource.isPlaying) rainSource.Play();
+        }
         UpdateMusic();
         UpdateMenuScreens();
         healthHud.SetVisible(play);
@@ -150,7 +174,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void Update()
     {
-        UpdateMusic();
+        ApplyVolume();
         var keys = Keyboard.current;
         var mouse = Mouse.current;
         if (keys != null && keys.f8Key.wasPressedThisFrame)

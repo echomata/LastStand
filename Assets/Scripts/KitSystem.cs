@@ -19,7 +19,7 @@ public partial class LastStandGame
     [SerializeField, Min(.1f)] float parryGodRespawnDelay = 1.5f;
     [SerializeField] Key deflectionToggleKey = Key.R;
     [SerializeField, Min(.1f), Tooltip("Leap's maximum height above the street, in Unity units.")]
-    float leapHeight = 3f;
+    float leapHeight = 5f;
     const float JumpGravity = 18f;
     float jumpOffset, jumpVelocity;
     bool blockingBullets;
@@ -72,7 +72,10 @@ public partial class LastStandGame
         if (jumpOffset == 0) jumpVelocity = 0;
         Vector3 position = transform.position;
         position.y = startPosition.y + jumpOffset;
-        transform.position = position;
+        Vector3 actual = LimitMovement(position);
+        if (actual.y < position.y - .01f && jumpVelocity > 0) jumpVelocity = 0;
+        jumpOffset = Mathf.Max(0, actual.y - startPosition.y);
+        transform.position = actual;
     }
 
     void SpawnWaveEnemies(float age)

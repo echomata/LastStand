@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7146084843285266691}
   - component: {fileID: 4415214467685518109}
   m_Layer: 0
-  m_Name: Boss
+  m_Name: The Warden
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119,7 +119,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 3d40690550cdeb443a8001194ceac49d, type: 2}
+  - {fileID: 2100000, guid: 65785e14e9ed5444e8eacf759a0b2ee9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

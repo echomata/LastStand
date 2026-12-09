@@ -52,14 +52,22 @@ public partial class LastStandGame
         GUI.Label(rect,value,type);
     }
 
-    bool Button(float x,float y,string text)
+    bool Button(float x,float y,string text,float buttonWidth=310)
     {
-        Rect r = new Rect(x,y,310,40);
+        Rect r = new Rect(x,y,buttonWidth,40);
         bool hover = r.Contains(Event.current.mousePosition);
         Panel(r,hover?new Color(.24f,.31f,.32f):new Color(.11f,.16f,.18f));
         Panel(new Rect(x,y,3,40),hover?signal:new Color(.32f,.43f,.45f));
-        Label(new Rect(x+14,y,290,40),text,17,paper);
+        Label(new Rect(x+14,y,buttonWidth-28,40),text,17,paper);
         return GUI.Button(r,GUIContent.none,action);
+    }
+
+    bool PlainButton(Rect rect,string text)
+    {
+        bool hover = rect.Contains(Event.current.mousePosition);
+        Panel(rect,hover?new Color(.24f,.31f,.32f):new Color(.11f,.16f,.18f));
+        Label(rect,text,17,paper,false,TextAnchor.MiddleCenter);
+        return GUI.Button(rect,GUIContent.none,action);
     }
 
     void OnGUI()
@@ -81,18 +89,19 @@ public partial class LastStandGame
     void Menu()
     {
         if (HasPngMenu || (page != Page.Settings && page != Page.Exit)) return;
-        float x = width / 2 - 155, y = height / 2 - 200;
-        Panel(new Rect(x-28,y-18,366,448),new Color(.022f,.04f,.054f,.97f));
-        Label(new Rect(x,y,320,64),page == Page.Settings ? "Settings" : "Exit game?",36,paper,true);
-        if (page == Page.Settings)
+        if (page == Page.Exit)
         {
-            SettingsPanel(x,y+80);
+            float left = width / 2 - 120, top = height / 2 - 52;
+            Panel(new Rect(left,top,240,104),new Color(.022f,.04f,.054f,.97f));
+            Label(new Rect(left+12,top+10,216,30),"Quit the game?",22,paper,true,TextAnchor.MiddleCenter);
+            if (PlainButton(new Rect(left+20,top+58,94,32),"Yes")) ConfirmExit();
+            else if (PlainButton(new Rect(left+126,top+58,94,32),"No")) CancelExit();
             return;
         }
-        Label(new Rect(x,y+86,310,60),"Quit Last Stand and close the game?",17,paper);
-        if (Button(x,y+164,"Keep playing")) CancelExit();
-        if (Button(x,y+211,"Settings")) OpenSettings();
-        if (Button(x,y+258,"Confirm exit")) ConfirmExit();
+        float x = width / 2 - 155, y = height / 2 - 200;
+        Panel(new Rect(x-28,y-18,366,448),new Color(.022f,.04f,.054f,.97f));
+        Label(new Rect(x,y,320,64),"Settings",36,paper,true);
+        SettingsPanel(x,y+80);
     }
 
     float Slider(float x,float y,string label,float value,float min,float max,string display)

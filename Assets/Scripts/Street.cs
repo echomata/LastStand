@@ -44,7 +44,7 @@ public partial class LastStandGame
 
     Vector3 LimitMovement(Vector3 position)
     {
-        if (arenaBounds) return arenaBounds.ClampPosition(position);
+        if (arenaBounds) return arenaBounds.MovePosition(transform.position, position);
         Transform boundsTransform = movementBounds.transform;
         Vector3 local = boundsTransform.InverseTransformPoint(position) - movementBounds.center;
         Vector3 half = movementBounds.size * .5f;

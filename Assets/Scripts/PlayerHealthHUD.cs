@@ -17,7 +17,7 @@ public class PlayerHealthHUD : MonoBehaviour
     [Tooltip("Left and right edges of the ten-segment bar in the original PNG, excluding the heart.")]
     [SerializeField] private Vector2 segmentRangePixels = new Vector2(267f, 1877f);
 
-    [Header("Layout (relative to 1920 x 1080)")]
+    [Header("Layout")]
     [SerializeField] private Vector2 bottomLeftMargin = new Vector2(24f, 24f);
     [SerializeField, Min(100f)] private float barWidth = 400f;
 

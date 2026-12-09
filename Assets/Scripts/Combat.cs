@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class LastStandGame
 {
-    [Header("Sniper timing (seconds)")]
+    [Header("Sniper timing")]
     [SerializeField, Min(.01f), Tooltip("Time for the first round's ring to shrink to its minimum radius.")]
     float roundOneAimTime = 1.95f;
     [SerializeField, Min(.01f), InspectorName("Round One Second Half Aim Time"), Tooltip("Ring shrink time after the halfway point in round one. Also supplies the original baseline for rounds three onward.")]
@@ -21,6 +21,10 @@ public partial class LastStandGame
     float staggerRecoveryMargin = .06f;
     [SerializeField, Min(0f), Tooltip("Breathing room after a complete line of shots.")]
     float patternRestSeconds = .8f;
+    [SerializeField, Min(0f), Tooltip("Quiet time after each sniper set during Balanced's boss fight.")]
+    float balancedBossSniperRest = 10f;
+    [SerializeField, Min(.1f), Tooltip("Delay before reinforcements after an aimed deflection leaves its sniper alive.")]
+    float sniperReinforcementDelay = 3f;
     int sniperPatternNumber;
     int sniperSinglesRemaining;
     bool staggeredSniperPattern, singleSniperPattern;
@@ -79,6 +83,7 @@ public partial class LastStandGame
     sealed class Fighter
     {
         public Transform root, arm, visor;
+        public Quaternion armRestRotation;
         public int hp, maxHp;
         public bool boss, winding;
         public bool sweeping;
@@ -129,6 +134,14 @@ public partial class LastStandGame
         }
     }
 
+    void FillSniperFormation(int cap)
+    {
+        if (snipers.Count == 0) { SpawnSniperLine(cap, false); return; }
+        float floor = snipers[0].root.position.y;
+        for (int i = 0; i < windows.Count && snipers.Count < cap; i++)
+            if (Mathf.Abs(windows[i].transform.position.y - floor) < .25f) SpawnSniper(i);
+    }
+
     void TickSniperPattern(float age)
     {
         bool brawler = SelectedKit == Kit.Brawler;
@@ -137,52 +150,40 @@ public partial class LastStandGame
         if (round != 5 && age >= RoundDuration && !needsBullets) finalSniper = true;
         if (FlowActive || elapsed < nextSniperPattern ||
             snipers.Exists(s => s.state != ShotState.Waiting)) return;
-        if (parryGod && round == 5 && elapsed < nextSniper) return;
 
-        // Brawler keeps its snipers and changes which ones fire. Other kits rotate formations.
-        if (!finalSniper && !brawler) ClearSnipers();
-        if (brawler && snipers.Count == 0) SpawnSniperLine(3, false);
-        if (snipers.Count == 0 || brawler)
+        // Surviving snipers keep their windows. Only refill vacant positions after the delay.
+        if (!finalSniper && elapsed >= nextSniper)
         {
-            if (finalSniper || windows.Count == 0) return;
-            singleSniperPattern = sniperSinglesRemaining > 0;
-            if (singleSniperPattern)
-            {
-                if (!brawler)
-                {
-                    int count = parryGod ? 2 : 1;
-                    for (int i = 0; i < count; i++) SpawnSniper();
-                }
-                sniperSinglesRemaining--;
-                staggeredSniperPattern = false;
-            }
-            else
-            {
-                bool reverse = sniperPatternNumber % 4 == 3;
-                if (!brawler) SpawnSniperLine(parryGod ? 5 : 3, reverse);
-                staggeredSniperPattern = sniperPatternNumber % 2 == 1;
-                sniperPatternNumber++;
-                sniperSinglesRemaining = Random.Range(1, 3);
-            }
+            FillSniperFormation(parryGod ? 5 : 3);
+            nextSniper = elapsed + sniperReinforcementDelay;
         }
-        GetSniperTiming(out float aimTime, out _, out _);
-        float spacing = staggeredSniperPattern ? ParryCooldown + Mathf.Max(.01f, staggerRecoveryMargin) : 0f;
-        int shotCount = snipers.Count;
-        if (brawler && singleSniperPattern)
+        if (snipers.Count == 0) return;
+        snipers.Sort((a, b) => a.root.position.x.CompareTo(b.root.position.x));
+        singleSniperPattern = sniperSinglesRemaining > 0;
+        if (singleSniperPattern)
         {
-            if (shotCount == 0) return;
-            BeginSniperAim(snipers[Random.Range(0, shotCount)], aimTime);
-            shotCount = 1;
+            sniperSinglesRemaining--;
+            staggeredSniperPattern = false;
         }
         else
         {
-            for (int i = 0; i < shotCount; i++)
-            {
-                int index = brawler && sniperPatternNumber % 4 == 0 ? shotCount - 1 - i : i;
-                BeginSniperAim(snipers[index], aimTime + i * spacing);
-            }
+            staggeredSniperPattern = sniperPatternNumber % 2 == 1;
+            sniperPatternNumber++;
+            sniperSinglesRemaining = Random.Range(1, 3);
+        }
+        GetSniperTiming(out float aimTime, out _, out _);
+        float spacing = staggeredSniperPattern ? ParryCooldown + Mathf.Max(.01f, staggerRecoveryMargin) : 0f;
+        int shotCount = singleSniperPattern ? Mathf.Min(parryGod ? 2 : 1, snipers.Count) : snipers.Count;
+        int first = singleSniperPattern ? Random.Range(0, snipers.Count) : 0;
+        for (int i = 0; i < shotCount; i++)
+        {
+            int index = singleSniperPattern ? (first + i) % snipers.Count :
+                sniperPatternNumber % 4 == 0 ? shotCount - 1 - i : i;
+            BeginSniperAim(snipers[index], aimTime + i * spacing);
         }
         float rest = brawler ? Mathf.Max(patternRestSeconds, brawlerSniperInterval) : patternRestSeconds;
+        if (round == 5 && SelectedKit == Kit.Balanced)
+            rest = Mathf.Max(rest, balancedBossSniperRest);
         nextSniperPattern = elapsed + aimTime +
             (shotCount - 1) * spacing + bulletFlightTime + .2f + rest;
     }
@@ -216,7 +217,7 @@ public partial class LastStandGame
                 s.tracer.gameObject.SetActive(true);
                 s.tracer.GetComponent<Renderer>().sharedMaterial = amber;
                 Launch(s,ShotState.Flying,s.root.position,transform.position,bulletFlightTime);
-                PlayFx(sniperShot);
+                PlayShotSound();
             }
             else if (s.state == ShotState.Flying || s.state == ShotState.Returning)
             {
@@ -267,6 +268,7 @@ public partial class LastStandGame
         var view = Instantiate(boss ? bossModel : duelistModel, entry.position, entry.rotation, combat);
         f.root = view.transform;
         f.arm = view.swordArm;
+        f.armRestRotation = f.arm.localRotation;
         f.visor = view.visor.transform;
         fighters.Add(f);
     }
@@ -287,8 +289,10 @@ public partial class LastStandGame
             f.visor.GetComponent<Renderer>().sharedMaterial = cue;
             float lift = f.winding ? Mathf.Clamp01(1 - (f.impact-elapsed)/f.windup) : 0;
             float sweep = Mathf.Clamp01((f.sweptUntil-elapsed)/.25f);
-            f.arm.localRotation = Quaternion.Euler(open ? 68 : 18-78*lift+55*sweep,0,
-                open ? -66 : (f.sweeping ? -70 : -24)+78*lift-52*sweep);
+            bool activeSweep = f.sweeping && (f.winding || sweep > 0);
+            Quaternion motion = Quaternion.Euler(open ? 68 : 18-78*lift+55*sweep,0,
+                open ? -66 : (activeSweep ? -70 : -24)+78*lift-52*sweep);
+            f.arm.localRotation = f.armRestRotation * Quaternion.Inverse(Quaternion.Euler(18,0,-24)) * motion;
             if (open) continue;
             float reach = f.boss ? 2.75f : 1.95f;
             if (!f.winding && distance>reach)
@@ -312,17 +316,17 @@ public partial class LastStandGame
             if (elapsed<=guardUntil && Vector3.Dot(transform.forward,-delta.normalized)>.12f)
             {
                 f.exposed = elapsed + 1.4f;
-                PlayFx(parryClash);
+                PlayParrySound();
                 Signal("GUARD BROKEN   /   STRIKE",1);
             }
-            else { PlayFx(swordStrike); Hurt(); }
+            else { PlaySwordSound(); Hurt(); }
         }
     }
 
     void Strike()
     {
         if (SelectedKit == Kit.ParryGod) return;
-        PlayFx(swordStrike);
+        PlaySwordSound();
         if (SelectedKit == Kit.Brawler)
         {
             for (int i = fighters.Count - 1; i >= 0; i--)
@@ -342,7 +346,7 @@ public partial class LastStandGame
             { target = f; closest = delta.magnitude; }
         }
         if (target == null) return;
-        if (target.exposed <= elapsed) { PlayFx(parryClash); Signal("PARRY TO BREAK GUARD",.8f); return; }
+        if (target.exposed <= elapsed) { PlayParrySound(); Signal("PARRY TO BREAK GUARD",.8f); return; }
         LandSwordHit(target);
     }
 
