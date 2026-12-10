@@ -21,7 +21,7 @@ public partial class LastStandGame
     float staggerRecoveryMargin = .06f;
     [SerializeField, Min(0f), Tooltip("Breathing room after a complete line of shots.")]
     float patternRestSeconds = .8f;
-    [SerializeField, Min(0f), Tooltip("Quiet time after each sniper set during Balanced's boss fight.")]
+    [SerializeField, Min(0f), InspectorName("Leap Boss Sniper Rest"), Tooltip("Quiet time after each boss sniper set when Balanced has the Leap upgrade. Flow uses normal sniper pacing.")]
     float balancedBossSniperRest = 10f;
     [SerializeField, Min(.1f), Tooltip("Delay before reinforcements after an aimed deflection leaves its sniper alive.")]
     float sniperReinforcementDelay = 3f;
@@ -182,7 +182,7 @@ public partial class LastStandGame
             BeginSniperAim(snipers[index], aimTime + i * spacing);
         }
         float rest = brawler ? Mathf.Max(patternRestSeconds, brawlerSniperInterval) : patternRestSeconds;
-        if (round == 5 && SelectedKit == Kit.Balanced)
+        if (round == 5 && HasLeap)
             rest = Mathf.Max(rest, balancedBossSniperRest);
         nextSniperPattern = elapsed + aimTime +
             (shotCount - 1) * spacing + bulletFlightTime + .2f + rest;
@@ -203,6 +203,11 @@ public partial class LastStandGame
         for (int i=snipers.Count-1;i>=0;i--)
         {
             Sniper s = snipers[i];
+            if (FlowActive && s.state != ShotState.Returning)
+            {
+                CancelSniperAttack(s);
+                continue;
+            }
             float t = Mathf.Clamp01((elapsed-s.start)/Mathf.Max(.01f,s.duration));
             if (s.state == ShotState.Aiming)
             {
@@ -241,13 +246,15 @@ public partial class LastStandGame
         if (!HasFlow || round != 5) return;
         flowParries = 0;
         flowUntil = elapsed + flowDurationSeconds;
-        foreach (var sniper in snipers)
-        {
-            if (sniper.state != ShotState.Aiming) continue;
-            sniper.circle.enabled = false;
-            sniper.state = ShotState.Waiting;
-        }
+        foreach (var sniper in snipers) CancelSniperAttack(sniper);
         Signal("FLOW STATE   /   DOUBLE DAMAGE", 1.5f);
+    }
+
+    void CancelSniperAttack(Sniper sniper)
+    {
+        if (sniper.state != ShotState.Aiming && sniper.state != ShotState.Flying) return;
+        sniper.circle.enabled = false;
+        ResetSniperShot(sniper);
     }
 
     void Launch(Sniper s,ShotState state,Vector3 from,Vector3 to,float duration)
@@ -304,7 +311,6 @@ public partial class LastStandGame
                 f.sweeping = f.attackNumber++ % 2 == 1;
                 f.impact = elapsed + f.windup;
                 nextSwing = f.impact+.56f;
-                if (f.sweeping) Signal("LOW SWEEP", f.windup);
             }
             if (!f.winding || elapsed<f.impact) continue;
             f.winding = false;
@@ -315,9 +321,7 @@ public partial class LastStandGame
             if (jumpOffset > attackHeight) continue;
             if (elapsed<=guardUntil && Vector3.Dot(transform.forward,-delta.normalized)>.12f)
             {
-                f.exposed = elapsed + 1.4f;
-                PlayParrySound();
-                Signal("GUARD BROKEN   /   STRIKE",1);
+                BreakGuard(f);
             }
             else { PlaySwordSound(); Hurt(); }
         }
@@ -325,16 +329,29 @@ public partial class LastStandGame
 
     void Strike()
     {
+        if (HasLightningPower) { LightningAttack(); return; }
         if (SelectedKit == Kit.ParryGod) return;
         PlaySwordSound();
         if (SelectedKit == Kit.Brawler)
         {
+            bool canBreak = elapsed >= brawlerGuardBreakReadyAt;
+            bool brokeGuard = false;
+            bool blocked = false;
             for (int i = fighters.Count - 1; i >= 0; i--)
             {
-                if (!InSwordReach(fighters[i])) continue;
-                LandSwordHit(fighters[i]);
+                var enemy = fighters[i];
+                if (!InSwordReach(enemy)) continue;
+                if (enemy.exposed > elapsed) LandSwordHit(enemy);
+                else if (canBreak)
+                {
+                    BreakGuard(enemy);
+                    brokeGuard = true;
+                }
+                else blocked = true;
                 if (page != Page.Play) return;
             }
+            if (brokeGuard) brawlerGuardBreakReadyAt = elapsed + brawlerGuardBreakCooldown;
+            else if (blocked) { PlayParrySound(); Signal("PARRY TO BREAK GUARD",.8f); }
             return;
         }
         Fighter target = null;
@@ -356,6 +373,16 @@ public partial class LastStandGame
         return delta.magnitude < 3.6f && Vector3.Dot(delta.normalized, transform.forward) > .57f;
     }
 
+    void BreakGuard(Fighter fighter)
+    {
+        fighter.exposed = elapsed + 1.4f;
+        fighter.winding = false;
+        fighter.sweptUntil = elapsed;
+        fighter.next = fighter.exposed;
+        PlayParrySound();
+        Signal("GUARD BROKEN, STRIKE NOW",1.4f);
+    }
+
     Vector3 FighterCenter(Fighter fighter) => fighter.root.position + Vector3.up * (fighter.boss ? 1.8f : 1.3f);
 
     void LandSwordHit(Fighter target)
@@ -374,8 +401,12 @@ public partial class LastStandGame
         target.exposed = 0;
         target.next = elapsed + .55f;
         target.hp = Mathf.Max(0, target.hp - damage);
-        Signal(target.hp == 0 ? "ENEMY DOWN" : "DIRECT HIT",.65f);
-        if (target.hp > 0) return;
+        if (target.hp == 0) Signal("ENEMY DOWN",.65f);
+        if (target.hp > 0)
+        {
+            if (notice == "GUARD BROKEN, STRIKE NOW") noticeUntil = elapsed;
+            return;
+        }
         if (target.boss)
         {
             ClearEnemies();

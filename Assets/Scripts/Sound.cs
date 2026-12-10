@@ -10,6 +10,7 @@ public partial class LastStandGame
     const double ParrySoundGap = .08;
     Page musicPage;
     readonly List<AudioClip> synthesized = new();
+    public float SoundEffectsVolume => effects;
 
     AudioSource Channel(string label, AudioClip clip = null, float volume = 1f)
     {
@@ -59,6 +60,8 @@ public partial class LastStandGame
         {
             case Page.Main:
             case Page.KitSelection:
+            case Page.GeneralControls:
+            case Page.KitMechanics:
                 clip = mainMenuMusic;
                 volume = mainMenuMusicVolume;
                 break;

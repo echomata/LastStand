@@ -45,7 +45,6 @@ public partial class LastStandGame
         if (brawler)
         {
             ResetSniperShot(sniper);
-            Signal("BLOCKED", .65f);
             return;
         }
 
@@ -66,7 +65,6 @@ public partial class LastStandGame
             ResetSniperShot(sniper);
             nextSniper = Mathf.Max(nextSniper, elapsed + sniperReinforcementDelay);
         }
-        Signal(aimed ? "DEFLECTED" : "RETURNED", .65f);
         if (HasFlow && round == 5 && fighters.Count > 0 && !FlowActive)
         {
             flowParries++;

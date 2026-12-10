@@ -7,7 +7,6 @@ public partial class LastStandGame
     GUIStyle type, action;
     float width, height;
     bool full;
-    int quality;
 
     void ReadSettings()
     {
@@ -15,9 +14,7 @@ public partial class LastStandGame
         effects = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Effects",.85f));
         musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Music",1f));
         sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("LS.Look",1),.2f,3);
-        quality = Mathf.Clamp(PlayerPrefs.GetInt("LS.Quality",QualitySettings.GetQualityLevel()),0,QualitySettings.names.Length-1);
         full = PlayerPrefs.GetInt("LS.Full",Screen.fullScreen?1:0) != 0;
-        QualitySettings.SetQualityLevel(quality);
         if (Screen.fullScreen!=full) Screen.fullScreen = full;
         ApplyVolume();
     }
@@ -28,13 +25,19 @@ public partial class LastStandGame
         PlayerPrefs.SetFloat("LS.Effects",effects);
         PlayerPrefs.SetFloat("LS.Music",musicVolume);
         PlayerPrefs.SetFloat("LS.Look",sensitivity);
-        PlayerPrefs.SetInt("LS.Quality",quality);
         PlayerPrefs.SetInt("LS.Full",full?1:0);
         PlayerPrefs.Save();
     }
 
     public void OpenExit() { exitReturn = page; Show(Page.Exit); }
     public void OpenSettings() { settingsReturn = page; Show(Page.Settings); }
+
+    void ToggleFullscreen()
+    {
+        full = !full;
+        Screen.fullScreen = full;
+        SaveSettings();
+    }
 
     void Panel(Rect rect, Color color)
     {
@@ -98,10 +101,11 @@ public partial class LastStandGame
             else if (PlainButton(new Rect(left+126,top+58,94,32),"No")) CancelExit();
             return;
         }
-        float x = width / 2 - 155, y = height / 2 - 200;
-        Panel(new Rect(x-28,y-18,366,448),new Color(.022f,.04f,.054f,.97f));
-        Label(new Rect(x,y,320,64),"Settings",36,paper,true);
-        SettingsPanel(x,y+80);
+        Rect panel = new Rect(width/2-183,height/2-200,366,400);
+        float x = panel.x + 28, y = panel.y + 24;
+        Panel(panel,new Color(.022f,.04f,.054f,.97f));
+        Label(new Rect(x,y,310,44),"Settings",36,paper,true);
+        SettingsPanel(x,y+60);
     }
 
     float Slider(float x,float y,string label,float value,float min,float max,string display)
@@ -122,16 +126,8 @@ public partial class LastStandGame
             master=m; effects=s; musicVolume=bgm; sensitivity=look;
             ApplyVolume(); SaveSettings();
         }
-        if (Button(x,y+205,"Quality   /   "+QualitySettings.names[quality]))
-        {
-            quality = (quality+1)%QualitySettings.names.Length;
-            QualitySettings.SetQualityLevel(quality); SaveSettings();
-        }
-        if (Button(x,y+252,"Fullscreen   /   "+(full?"On":"Off")))
-        {
-            full = !full; Screen.fullScreen = full; SaveSettings();
-        }
-        if (Button(x,y+299,"Back")) Show(settingsReturn);
+        if (Button(x,y+205,"Fullscreen   /   "+(full?"On":"Off"))) ToggleFullscreen();
+        if (Button(x,y+252,"Back")) Show(settingsReturn);
     }
 
     static string Clock(float seconds) => $"{(int)seconds/60:00}:{(int)seconds%60:00}";
@@ -153,16 +149,24 @@ public partial class LastStandGame
         string kitStatus = SelectedUpgrade == Upgrade.None ? KitName : KitName + " / " +
             (SelectedUpgrade == Upgrade.EliteSlayer ? "Elite Slayer" : SelectedUpgrade.ToString());
         Label(new Rect(cx-270,height-42,540,26),kitStatus,15,paper,true,TextAnchor.MiddleCenter);
-        if (SelectedKit == Kit.ParryGod)
+        if (HasLightningPower)
+            Label(new Rect(cx-300,height-78,600,30),"LIGHTNING AWAKENED    /    LEFT CLICK TO STRIKE",18,cyan,true,TextAnchor.MiddleCenter);
+        else if (SelectedKit == Kit.ParryGod)
         {
             string mode = ActiveDeflectionMode == DeflectionMode.AutoReturn ? "AUTO-RETURN" : "CROSSHAIR AIM";
             Label(new Rect(cx-270,height-78,540,30),$"{mode}    /    {deflectionToggleKey} TO SWITCH",18,cyan,true,TextAnchor.MiddleCenter);
         }
-        if (round<=3 && elapsed-roundStart<9)
+        if (!HasLightningPower && SelectedKit == Kit.Brawler)
+        {
+            float remainingBreak = Mathf.Max(0,brawlerGuardBreakReadyAt-elapsed);
+            string state = remainingBreak > 0 ? $"GUARD BREAK: {remainingBreak:F1}s" : "GUARD BREAK READY";
+            Label(new Rect(cx-270,height-78,540,30),state,18,cyan,true,TextAnchor.MiddleCenter);
+        }
+        if (!HasLightningPower && round<=3 && elapsed-roundStart<9)
         {
             string help = SelectedKit switch
             {
-                Kit.Brawler => "LMB cleaves enemies. Hold RMB to block sniper bullets.",
+                Kit.Brawler => "LMB breaks guard, then strikes. Hold RMB to block sniper bullets.",
                 Kit.ParryGod => $"RMB parries. Crosshair Aim targets ground enemies. {deflectionToggleKey} switches modes.",
                 _ => HasLeap ? "Space leaps over ground attacks. RMB parries; LMB counters." :
                     "RMB parries on impact. LMB counters after breaking a sword guard."
@@ -176,7 +180,7 @@ public partial class LastStandGame
             string flow = FlowActive
                 ? $"FLOW STATE    2× DAMAGE    {Mathf.CeilToInt(flowUntil - elapsed)}s"
                 : $"FLOW    {flowParries}/{sniperParriesForFlow} SNIPER PARRIES";
-            if (HasFlow)
+            if (HasFlow && !HasLightningPower)
                 Label(new Rect(cx-w/2,height-78,w,30),flow,16,FlowActive ? cyan : paper,true,TextAnchor.MiddleCenter);
             Label(new Rect(cx-w/2,68,w,32),"THE WARDEN",21,paper,true,TextAnchor.MiddleCenter);
             Panel(new Rect(cx-w/2-2,104,w+4,15),brass.color);

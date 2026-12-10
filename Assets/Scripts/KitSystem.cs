@@ -13,6 +13,8 @@ public partial class LastStandGame
     [Header("Kit balance")]
     [SerializeField, Min(1)] int lifestealPerHit = 1;
     [SerializeField, Min(2)] int eliteSlayerBossDamage = 2;
+    [SerializeField, Min(0f)] float brawlerGuardBreakCooldown = 3f;
+    float brawlerGuardBreakReadyAt;
     [SerializeField, Range(1, 80)] float deflectionAimAssistDegrees = 45f;
     [SerializeField, Min(1)] float deflectionAimRange = 50f;
     [SerializeField, Min(.1f)] float ricochetRadius = 6f;
@@ -35,8 +37,17 @@ public partial class LastStandGame
     {
         if (page != Page.KitSelection || IsScreenshotMode) return;
         SelectedKit = kit;
-        Show(Page.Play);
-        NextRound();
+        Show(Page.GeneralControls);
+    }
+
+    public void ContinueHowToPlay()
+    {
+        if (page == Page.GeneralControls) Show(Page.KitMechanics);
+        else if (page == Page.KitMechanics)
+        {
+            Show(Page.Play);
+            NextRound();
+        }
     }
 
     public void SelectFirstUpgrade() => SelectUpgrade(false);
@@ -82,6 +93,7 @@ public partial class LastStandGame
     {
         bool brawler = SelectedKit == Kit.Brawler;
         bool parryGod = SelectedKit == Kit.ParryGod;
+        bool ricochet = parryGod && SelectedUpgrade == Upgrade.Ricochet;
         bool meleeRound = brawler ? round <= 4 : round == 3 || round == 4;
 
         if (round == 5 && !bossSpawned)
@@ -91,10 +103,11 @@ public partial class LastStandGame
         }
         if (meleeRound && age < RoundDuration && elapsed >= nextFighter)
         {
-            int cap = brawler ? (round % 2 == 1 ? 3 : 4) : (round == 3 ? 1 : 2);
-            if (fighters.Count < cap)
+            int groupSize = ricochet ? 2 : 1;
+            int cap = ricochet ? 2 : brawler ? (round % 2 == 1 ? 3 : 4) : (round == 3 ? 1 : 2);
+            if (fighters.Count + groupSize <= cap)
             {
-                SpawnFighter(false);
+                for (int i = 0; i < groupSize; i++) SpawnFighter(false);
                 nextFighter = elapsed + (brawler ? 2.5f : round == 3 ? 6f : 4f);
             }
         }

@@ -40,7 +40,7 @@ public partial class LastStandGame : MonoBehaviour
     [SerializeField, Min(1f)] float roundTwoDuration = 60f;
     [SerializeField, Min(1f)] float roundThreeDuration = 60f;
 
-    enum Page { Main, Play, Pause, Settings, Exit, Victory, Defeat, KitSelection, UpgradeSelection }
+    enum Page { Main, Play, Pause, Settings, Exit, Victory, Defeat, KitSelection, UpgradeSelection, GeneralControls, KitMechanics }
     Page page, settingsReturn, exitReturn;
     Camera eye;
     bool godMode;
@@ -100,6 +100,7 @@ public partial class LastStandGame : MonoBehaviour
 
     void Begin()
     {
+        ResetLightningPower();
         ClearEnemies();
         godMode = false;
         elapsed = 0;
@@ -118,6 +119,7 @@ public partial class LastStandGame : MonoBehaviour
     void NextRound()
     {
         round++;
+        brawlerGuardBreakReadyAt = elapsed;
         if (arenaBounds) arenaBounds.SetBossArenaOpen(round == 5);
         flowParries = 0;
         flowUntil = 0;
@@ -143,14 +145,14 @@ public partial class LastStandGame : MonoBehaviour
         bool cameraControl = play || IsScreenshotMode;
         Cursor.lockState = cameraControl ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !cameraControl;
-        blade.gameObject.SetActive(play);
+        UpdateLightningVisibility(play);
         if (!play && fxSource) fxSource.Stop();
         if (!play && shotSource) shotSource.Stop();
         if (!play && parrySource) parrySource.Stop();
         if (!play) blockingBullets = false;
         if (rainSource && page != Page.Settings && page != Page.Exit)
         {
-            bool silent = page == Page.Main || page == Page.KitSelection ||
+            bool silent = page == Page.Main || page == Page.KitSelection || page == Page.GeneralControls || page == Page.KitMechanics ||
                 page == Page.Victory || page == Page.Defeat;
             rainSource.mute = silent;
             if (silent) rainSource.Stop();
@@ -197,6 +199,8 @@ public partial class LastStandGame : MonoBehaviour
             return;
         }
         if (page != Page.Play) return;
+        if (keys != null && lightningTestKey != Key.None && keys[lightningTestKey].wasPressedThisFrame && lightningWeather)
+            lightningWeather.StrikePlayer();
         if (keys != null && keys.f9Key.wasPressedThisFrame)
         {
             SetHealth(0);
@@ -220,6 +224,7 @@ public partial class LastStandGame : MonoBehaviour
         elapsed += dt;
         UpdateCamera(keys, mouse, dt);
         UpdateJump(keys, dt);
+        UpdateLightningAura();
         blockingBullets = SelectedKit == Kit.Brawler && mouse != null && mouse.rightButton.isPressed;
         if (mouse != null)
         {
@@ -228,7 +233,7 @@ public partial class LastStandGame : MonoBehaviour
                 guardAt = elapsed;
                 guardUntil = elapsed + .32f;
             }
-            if (SelectedKit != Kit.ParryGod && mouse.leftButton.wasPressedThisFrame && elapsed >= attackAt + .44f)
+            if ((HasLightningPower || SelectedKit != Kit.ParryGod) && mouse.leftButton.wasPressedThisFrame && elapsed >= attackAt + .44f)
             {
                 attackAt = elapsed;
                 Strike();

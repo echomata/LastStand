@@ -10,6 +10,7 @@ public partial class LastStandGame
     PlayerHealthHUD healthHud;
     KitSelectionController kitScreen;
     UpgradeSelectionController upgradeScreen;
+    HowToPlayController helpScreen;
 
     void InitializeMenus()
     {
@@ -22,6 +23,7 @@ public partial class LastStandGame
         healthHud = GetMenu<PlayerHealthHUD>();
         kitScreen = GetMenu<KitSelectionController>();
         upgradeScreen = GetMenu<UpgradeSelectionController>();
+        helpScreen = GetMenu<HowToPlayController>();
     }
 
     T GetMenu<T>() where T : Component
@@ -31,6 +33,7 @@ public partial class LastStandGame
 
     void UpdateMenuScreens()
     {
+        helpScreen.SetVisible((page == Page.GeneralControls || page == Page.KitMechanics) && !IsScreenshotMode, page == Page.KitMechanics);
         mainScreen.SetVisible(page == Page.Main && !IsScreenshotMode, mainMenu);
         pauseScreen.SetVisible(page == Page.Pause && !IsScreenshotMode, pauseMenu);
         victoryScreen.SetVisible(page == Page.Victory && !IsScreenshotMode, victory);
@@ -49,6 +52,7 @@ public partial class LastStandGame
         Page.Exit => exitScreen && exitScreen.HasArtwork,
         Page.KitSelection => kitScreen && kitScreen.HasArtwork,
         Page.UpgradeSelection => upgradeScreen && upgradeScreen.HasArtwork,
+        Page.GeneralControls or Page.KitMechanics => helpScreen && helpScreen.HasArtwork,
         _ => false
     };
 
@@ -66,6 +70,7 @@ public partial class LastStandGame
     {
         if (page != Page.Victory && page != Page.Defeat && page != Page.Pause) return;
         ClearEnemies();
+        ResetLightningPower();
         ResetPose();
         Show(Page.Main);
     }

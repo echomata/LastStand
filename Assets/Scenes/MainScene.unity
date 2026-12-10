@@ -3167,7 +3167,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &120600051
 GameObject:
@@ -3662,7 +3662,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &141826531
 GameObject:
@@ -5096,7 +5096,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fbf2ab045344c6d9a194eee785b5381, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArenaBounds
   leftBarrier: {fileID: 569658730}
   rightBarrier: {fileID: 661946732}
@@ -7865,7 +7865,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &326627700
 GameObject:
@@ -7979,6 +7979,7 @@ GameObject:
   - component: {fileID: 330585555}
   - component: {fileID: 330585557}
   - component: {fileID: 330585556}
+  - component: {fileID: 330585558}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -8071,7 +8072,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
@@ -8115,7 +8116,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21d0947b109e48bab2895c89c59fc835, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   roundOneAimTime: 1.95
   roundTwoAimTime: 1.45
@@ -8125,11 +8126,13 @@ MonoBehaviour:
   brawlerSniperInterval: 5
   staggerRecoveryMargin: 0.06
   patternRestSeconds: 0.8
+  balancedBossSniperRest: 10
   sniperReinforcementDelay: 3
   sniperParriesForFlow: 5
   flowDurationSeconds: 10
   lifestealPerHit: 1
   eliteSlayerBossDamage: 2
+  brawlerGuardBreakCooldown: 3
   deflectionAimAssistDegrees: 45
   deflectionAimRange: 50
   ricochetRadius: 6
@@ -8159,6 +8162,10 @@ MonoBehaviour:
   defeatMusicVolume: 0.5
   roundTwoDuration: 60
   roundThreeDuration: 60
+  lightningWeather: {fileID: 2139000002}
+  lightningBallPrefab: {fileID: 6259948531831430700, guid: de422f14f13806548a3506c59e2f9445, type: 3}
+  lightningAuraPrefab: {fileID: 1771334079502604606, guid: 184f7520b7eb2de4c84a0c32e7e09496, type: 3}
+  lightningTestKey: 103
   street: {fileID: 1380431968}
   movementBounds: {fileID: 0}
   arenaBounds: {fileID: 215471090}
@@ -8180,6 +8187,7 @@ MonoBehaviour:
   amber: {fileID: 2100000, guid: 075fdd806f984664a8c82c9db1c6ea96, type: 2}
   neon: {fileID: 2100000, guid: e46bbeb9c35bf3147a692b45ffc6bdf0, type: 2}
   brass: {fileID: 2100000, guid: 3d40690550cdeb443a8001194ceac49d, type: 2}
+  lightningBallPosition: {x: 0.75, y: -0.3, z: 0.85}
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8190,7 +8198,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 15ca7db2e0604911b5a4dbcf28348378, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 2800000, guid: 44f81e801926e504183941fd1d7389b3, type: 3}
   referenceResolution: {x: 1920, y: 1080}
@@ -8222,7 +8230,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8c0a528984d43348e193e5f3eff41d9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 2800000, guid: ff3e7098b5595b54b906619e042a35c5, type: 3}
   referenceResolution: {x: 1920, y: 1080}
@@ -8260,7 +8268,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17e31782f8e249258c78bfd93de61ba2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 2800000, guid: 039842182b6544a479db8e83a132d59e, type: 3}
   referenceResolution: {x: 1920, y: 1080}
@@ -8292,7 +8300,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 209200c853014503bd40cf47201d29eb, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 2800000, guid: cf005dcf4373e7f4a871366be2b90a61, type: 3}
   referenceResolution: {x: 1920, y: 1080}
@@ -8324,7 +8332,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b6569349ea44c79758580f3dc6bd26, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
@@ -8350,7 +8358,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 100c53cf078b4b669e517e3c16408a45, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   showHitboxes: 0
   toggleKey: 100
@@ -8364,7 +8372,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c54b89fd1fc24cf9a1cf4e83d5b1cdb1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   fullHealthTexture: {fileID: 2800000, guid: c9794e781358499b82f8f695755612bc, type: 3}
   emptyHealthTexture: {fileID: 2800000, guid: 03cfea3f27354294be9bdeda7664cfda, type: 3}
@@ -8387,7 +8395,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eea77ff24bdf48b3bddf360a480d0c58, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 2800000, guid: 47d836f2ffe98984cb95b21345fddcf2, type: 3}
   referenceResolution: {x: 1920, y: 1080}
@@ -8419,7 +8427,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c5bd0276bcb24caeb06e81ebd4b6d07c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   artwork: {fileID: 0}
   referenceResolution: {x: 1920, y: 1080}
@@ -8438,6 +8446,30 @@ MonoBehaviour:
     y: 0.24537037
     width: 0.24479167
     height: 0.56203705
+--- !u!114 &330585558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a8ae399f2044f72a54154d4052d5407, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  artwork: {fileID: 0}
+  referenceResolution: {x: 1920, y: 1080}
+  generalArtwork: {fileID: 2800000, guid: d3785721e3884b639a7fad1bbcce6caa, type: 3}
+  brawlerArtwork: {fileID: 2800000, guid: 820a8f8e77444be1b02666501fe755f7, type: 3}
+  balancedArtwork: {fileID: 2800000, guid: 3a6c2170165d459ba9cb1d2508d4977c, type: 3}
+  parryGodArtwork: {fileID: 2800000, guid: d40886c22fb6440f96fcdecc1559c9d6, type: 3}
+  understandRegion:
+    serializedVersion: 2
+    x: 0.81666666
+    y: 0.9
+    width: 0.17291667
+    height: 0.075
 --- !u!1 &338543826
 GameObject:
   m_ObjectHideFlags: 0
@@ -9242,7 +9274,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &367158055
 GameObject:
@@ -9968,7 +10000,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -10772,7 +10804,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &466008064
 GameObject:
@@ -11762,7 +11794,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &514772766
 GameObject:
@@ -12356,7 +12388,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &526706815
 GameObject:
@@ -15260,7 +15292,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &684339908
 GameObject:
@@ -15730,7 +15762,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &705859139
 GameObject:
@@ -15886,7 +15918,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &707851136
 GameObject:
@@ -18310,7 +18342,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: 
   m_IsGlobal: 1
   priority: 0
@@ -19124,7 +19156,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -20193,7 +20225,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -22578,7 +22610,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.Shapes.ProBuilderShape
   m_Shape:
     rid: 759234960235429956
@@ -22606,7 +22638,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8233d90336aea43098adf6dbabd606a2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.ProBuilderMesh
   m_MeshFormatVersion: 2
   m_Faces:
@@ -28413,7 +28445,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1055645119
 GameObject:
@@ -28659,7 +28691,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1059712235
 GameObject:
@@ -29190,7 +29222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1097208269
 GameObject:
@@ -29726,7 +29758,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -29787,7 +29819,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1132694104
 GameObject:
@@ -30009,7 +30041,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -30900,7 +30932,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1195610684
 GameObject:
@@ -31504,7 +31536,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1218372896
 GameObject:
@@ -32119,7 +32151,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8233d90336aea43098adf6dbabd606a2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.ProBuilderMesh
   m_MeshFormatVersion: 2
   m_Faces:
@@ -40965,7 +40997,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1243507177
 GameObject:
@@ -44315,7 +44347,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1367898861
 GameObject:
@@ -44570,6 +44602,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2139000001}
   - {fileID: 1083917478}
   - {fileID: 1420637090}
   - {fileID: 1774205377}
@@ -44782,7 +44815,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1388120265
 GameObject:
@@ -44982,7 +45015,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
@@ -46436,7 +46469,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1448231747
 GameObject:
@@ -48656,7 +48689,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1529642861
 GameObject:
@@ -50966,7 +50999,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1631842356
 GameObject:
@@ -52537,7 +52570,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1729988031
 GameObject:
@@ -54577,7 +54610,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1828345277
 GameObject:
@@ -55252,7 +55285,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &1857275147
 GameObject:
@@ -59308,7 +59341,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name:
+  m_Name: 
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -59549,7 +59582,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8233d90336aea43098adf6dbabd606a2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.ProBuilderMesh
   m_MeshFormatVersion: 2
   m_Faces:
@@ -69217,7 +69250,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &2042329164
 GameObject:
@@ -69929,7 +69962,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.Shapes.ProBuilderShape
   m_Shape:
     rid: 759234960235429956
@@ -69957,7 +69990,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8233d90336aea43098adf6dbabd606a2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.ProBuilder::UnityEngine.ProBuilder.ProBuilderMesh
   m_MeshFormatVersion: 2
   m_Faces:
@@ -75577,7 +75610,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &2058613678
 GameObject:
@@ -75845,7 +75878,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d28f48af82fcad946a7a27cd4de5a1e1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperPerch
 --- !u!1 &2069397321
 GameObject:
@@ -77169,6 +77202,233 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 0.99999994}
   m_Center: {x: 0.00000047683716, y: 0, z: 0.0000076293945}
+--- !u!1 &2139000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000001}
+  - component: {fileID: 2139000002}
+  m_Layer: 0
+  m_Name: Lightning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2139000011}
+  - {fileID: 2139000021}
+  - {fileID: 2139000031}
+  - {fileID: 2139000041}
+  - {fileID: 2139000051}
+  m_Father: {fileID: 1380431968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2139000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75bcfc7ea6554993884d082aefcbaf2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  game: {fileID: 330585548}
+  cityLight: {fileID: 410087040}
+  ground: {fileID: 1083917479}
+  strikePoints:
+  - {fileID: 2139000011}
+  - {fileID: 2139000021}
+  - {fileID: 2139000031}
+  - {fileID: 2139000041}
+  - {fileID: 2139000051}
+  strikeInterval: {x: 9, y: 20}
+  flashDuration: 0.48
+  boltMaterial: {fileID: 2100000, guid: 2071b2e86ae844ecb3a4a76b279ac915, type: 2}
+  flashColor: {r: 0.75, g: 0.85, b: 1, a: 1}
+  flashIntensity: 4.5
+  ambientFlash: 0.35
+  boltHeight: 35
+  boltWidth: 0.1
+  groundLightIntensity: 45
+  groundLightRange: 28
+  thunder: {fileID: 8300000, guid: fe1eec7f6def43da8dc4099d7830514c, type: 3}
+  thunderVolume: 0.4
+  thunderDelay: 0.15
+  playerStrikeChance: 0.05
+--- !u!1 &2139000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000011}
+  m_Layer: 0
+  m_Name: StrikePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14, y: -0.02, z: 14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2139000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2139000020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000021}
+  m_Layer: 0
+  m_Name: StrikePoint (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7, y: -0.02, z: 15}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2139000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2139000030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000031}
+  m_Layer: 0
+  m_Name: StrikePoint (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000031
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.02, z: 14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2139000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2139000040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000041}
+  m_Layer: 0
+  m_Name: StrikePoint (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7, y: -0.02, z: 15}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2139000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2139000050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2139000051}
+  m_Layer: 0
+  m_Name: StrikePoint (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2139000051
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2139000050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14, y: -0.02, z: 14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2139000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2142390193
 GameObject:
   m_ObjectHideFlags: 0
