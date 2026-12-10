@@ -15,7 +15,7 @@ public partial class LastStandGame
         musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat("LS.Music",1f));
         sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat("LS.Look",1),.2f,3);
         full = PlayerPrefs.GetInt("LS.Full",Screen.fullScreen?1:0) != 0;
-        if (Screen.fullScreen!=full) Screen.fullScreen = full;
+        ApplyDisplayMode();
         ApplyVolume();
     }
 
@@ -35,8 +35,17 @@ public partial class LastStandGame
     void ToggleFullscreen()
     {
         full = !full;
-        Screen.fullScreen = full;
+        ApplyDisplayMode();
         SaveSettings();
+    }
+
+    void ApplyDisplayMode()
+    {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        Screen.SetResolution(1920, 1080, full ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+#else
+        if (Screen.fullScreen != full) Screen.fullScreen = full;
+#endif
     }
 
     void Panel(Rect rect, Color color)
