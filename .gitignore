@@ -6,7 +6,6 @@
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
-/[Bb]uild/
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
@@ -58,6 +57,8 @@ ExportedObj/
 sysinfo.txt
 
 # Builds
+# Keep the final Windows build in Git, excluding Unity's debugging backup.
+/[Bb]uild/*_BackUpThisFolder_ButDontShipItWithYourGame/
 *.apk
 *.aab
 *.unitypackage

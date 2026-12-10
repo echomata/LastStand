@@ -58,7 +58,7 @@ Open **Settings** from the Main Menu or Pause Menu to adjust master volume, soun
 
 Open **LastStand.exe** from the provided Windows build. Keep the executable together with `LastStand_Data`, `MonoBleedingEdge`, the accompanying DLLs, and the other runtime files. Distribute or move the complete build folder rather than the executable alone.
 
-The local build is generated in `Build/` and is excluded from version control. Cloning this repository provides the Unity project; a Windows build can be created using the steps below.
+The final Windows build is included in `Build/`. After cloning or downloading this repository, open `Build/LastStand.exe` to play. Unity's `LastStand_BackUpThisFolder_ButDontShipItWithYourGame` debugging backup is excluded from version control. To rebuild the game, use the Unity project setup instructions below.
 
 ## Opening the Unity project
 
