@@ -239,10 +239,17 @@ public partial class LastStandGame : MonoBehaviour
                 Strike();
             }
         }
-        float swing = Mathf.Sin(Mathf.PI * Mathf.Clamp01((elapsed-attackAt)/.36f));
-        float guard = blockingBullets ? 1 : Mathf.Clamp01((guardUntil-elapsed)*12);
-        blade.localRotation = bladeRestRotation * Quaternion.Euler(18*swing,0,70*guard+86*swing);
+        AnimatePlayerSword();
         RunWave();
+    }
+
+    void AnimatePlayerSword()
+    {
+        float swing = Mathf.Sin(Mathf.PI * Mathf.Clamp01((elapsed-attackAt)/Mathf.Max(.05f,swordSwingDuration)));
+        float guard = blockingBullets ? 1 : Mathf.Clamp01((guardUntil-elapsed)*12);
+        blade.localPosition = bladeRestPosition + new Vector3(0,-swordSwingDrop*swing,swordSwingReach*swing);
+        blade.localRotation = Quaternion.AngleAxis(swordSwingAngle*swing,Vector3.right) *
+            bladeRestRotation * Quaternion.Euler(0,0,70*guard);
     }
 
     void RunWave()

@@ -15,8 +15,13 @@ public partial class LastStandGame
     [SerializeField] DuelistModel duelistModel, bossModel;
     [Header("Combat colors")]
     [SerializeField] Material red, amber, neon, brass;
+    [Header("Player sword animation")]
+    [SerializeField, Range(0, 100)] float swordSwingAngle = 65f;
+    [SerializeField, Min(0)] float swordSwingReach = .18f;
+    [SerializeField, Min(0)] float swordSwingDrop = .06f;
+    [SerializeField, Min(.05f)] float swordSwingDuration = .36f;
     readonly List<SniperPerch> windows = new();
-    Vector3 startPosition;
+    Vector3 startPosition, bladeRestPosition;
     Quaternion startRotation, bladeRestRotation;
 
     void ReadArena()
@@ -24,6 +29,7 @@ public partial class LastStandGame
         startPosition = transform.position;
         startRotation = transform.rotation;
         bladeRestRotation = blade.localRotation;
+        bladeRestPosition = blade.localPosition;
         windows.Clear();
         if (sniperBuildings != null && sniperBuildings.Length > 0)
         {
